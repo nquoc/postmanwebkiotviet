@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "KiotViet Public API - Salon & Booking Collection",
+    "name": "KiotViet Public API - Salon Collection",
     "description": "Bộ endpoints KiotViet ngành Salon / Spa / Làm đẹp (https://api-integration-booking.kiotviet.vn) - Xác thực bằng Header PublicApiKey"
   },
   "item": [

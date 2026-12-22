@@ -68,7 +68,7 @@ def _validate_target_url(raw_url: str) -> str:
     if parsed.scheme != "https" or parsed.netloc.lower() not in ALLOWED_HOSTS:
         raise HTTPException(
             status_code=400,
-            detail="URL không hợp lệ. Chỉ cho phép gọi tới các domain KiotViet Public API (Retail, FnB, Salon/Booking).",
+            detail="URL không hợp lệ. Chỉ cho phép gọi tới các domain KiotViet Public API (Retail, FnB, Salon).",
         )
     return url
 

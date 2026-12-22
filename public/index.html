@@ -51,7 +51,7 @@
             <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5 text-[11px] font-semibold">
               <button onclick="switchIndustry('retail')" id="ind-btn-retail" class="px-2.5 py-1 rounded-md bg-blue-600 text-white transition cursor-pointer">Retail</button>
               <button onclick="switchIndustry('fnb')" id="ind-btn-fnb" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">FnB</button>
-              <button onclick="switchIndustry('salon')" id="ind-btn-salon" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">Salon &amp; Booking</button>
+              <button onclick="switchIndustry('salon')" id="ind-btn-salon" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">Salon</button>
             </div>
           </div>
           <p id="industrySubtitle" class="text-[11px] text-slate-400">Retail Public API • public.kiotapi.com • Lưu key trên trình duyệt</p>
@@ -89,7 +89,7 @@
           </div>
         </div>
 
-        <!-- PublicApiKey Credentials (Salon & Booking) -->
+        <!-- PublicApiKey Credentials (Salon) -->
         <div id="salonCredsBox" class="hidden flex flex-wrap items-center gap-2">
           <div class="flex items-center bg-slate-950 border border-purple-500/40 rounded-lg px-2.5 py-1.5 gap-1.5">
             <span class="text-[11px] text-purple-300 font-medium">PublicApiKey:</span>
@@ -413,12 +413,12 @@ const INDUSTRIES = {
     activeBtnCls: 'px-2.5 py-1 rounded-md bg-orange-600 text-white transition cursor-pointer',
   },
   salon: {
-    label: 'Salon & Booking',
+    label: 'Salon',
     authType: 'apikey',
     scope: '',
     baseUrl: SALON_BASE_URL,
     collectionUrl: '/collection_salon.json',
-    subtitle: 'Salon & Booking API • api-integration-booking.kiotviet.vn (Header: PublicApiKey)',
+    subtitle: 'Salon Public API • api-integration-booking.kiotviet.vn (Header: PublicApiKey)',
     defaultFolderIdx: 0,
     activeBtnCls: 'px-2.5 py-1 rounded-md bg-purple-600 text-white transition cursor-pointer',
   },
