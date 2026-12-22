@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "KiotViet Public API - Salon & Booking Collection",
+    "description": "Bộ endpoints KiotViet ngành Salon / Spa / Làm đẹp (https://api-integration-booking.kiotviet.vn) - Xác thực bằng Header PublicApiKey"
+  },
+  "item": [
+    {
+      "name": "1. Lịch hẹn (Booking) & Nhân viên",
+      "item": [
+        {
+          "name": "Danh sách lịch hẹn (Booking)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/booking?PageSize=20&CurrentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết lịch hẹn theo BookingId",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/bookingdetail?PageSize=20&CurrentItem=0&BookingId=0" }
+          }
+        },
+        {
+          "name": "Danh sách lịch bận KTV / Phòng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/booking/busy?PageSize=20&CurrentItem=0&BranchId=0&StartTime=2026-12-22T08:00:00&EndTime=2026-12-22T20:00:00" }
+          }
+        },
+        {
+          "name": "Tạo lịch hẹn mới (POST Booking)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{salon_base_url}}/public/booking" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"BookingInfo\": {\n    \"BranchId\": 0,\n    \"CustomerId\": null,\n    \"BookingDetails\": [\n      {\n        \"StartTime\": \"2026-12-23T14:00:00\",\n        \"Duration\": 60,\n        \"Quantity\": 1,\n        \"ProductId\": 0,\n        \"BookingDetailStaffs\": [\n          {\n            \"StaffId\": 0\n          }\n        ]\n      }\n    ]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Danh sách nhân viên (Employee / StaffId)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/employee?PageSize=20&CurrentItem=0" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Chi nhánh, Nhóm hàng & Dịch vụ",
+      "item": [
+        {
+          "name": "Danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/branches?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Danh sách nhóm hàng / dịch vụ",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/category?pageSize=20&currentItem=0&hierachicalData=false" }
+          }
+        },
+        {
+          "name": "Danh sách hàng hóa & dịch vụ",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/product?pageSize=20&currentItem=0" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bảng giá & Hóa đơn",
+      "item": [
+        {
+          "name": "Danh sách bảng giá",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/pricebook?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết bảng giá theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/pricebook/{id}?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Danh sách hóa đơn",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/invoice?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/invoice/{id}" }
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo Mã HĐ",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/invoice/code/{code}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Khách hàng, Nhóm KH & Gói dịch vụ (GDV)",
+      "item": [
+        {
+          "name": "Danh sách khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/customer?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/customer/{id}" }
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo Mã KH",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/customer/{id}/code/{code}" }
+          }
+        },
+        {
+          "name": "Tạo mới khách hàng",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{salon_base_url}}/public/customer" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"BranchId\": 0,\n  \"Code\": \"KH_SALON_01\",\n  \"Name\": \"Khách Test Salon\",\n  \"Gender\": 0,\n  \"BirthDate\": \"26-02-1995\",\n  \"ContactNumber\": \"0900000000\",\n  \"Address\": \"\",\n  \"Email\": \"\",\n  \"Comments\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật khách hàng",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{salon_base_url}}/public/customer/{Id}" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Code\": \"KH_SALON_01\",\n  \"Name\": \"Khách Test Salon Cập Nhật\",\n  \"ContactNumber\": \"0900000000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Danh sách nhóm khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/customer-group?PageIndex=1&PageSize=20" }
+          }
+        },
+        {
+          "name": "Tạo mới nhóm khách hàng",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{salon_base_url}}/public/customer-group" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách VIP\",\n  \"description\": \"Nhóm khách VIP\",\n  \"discountRatio\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Danh sách gói dịch vụ / liệu trình (Customer Combos)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/get-customer-combos?PageSize=20&CurrentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết gói dịch vụ của khách (Combo Details)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{salon_base_url}}/public/get-customer-combo-details?CustomerId=0&CustomerComboId=0" }
+          }
+        }
+      ]
+    }
+  ]
+}

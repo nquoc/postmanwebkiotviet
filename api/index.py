@@ -11,7 +11,14 @@ from pydantic import BaseModel, Field, ValidationError
 
 ALLOWED_HOSTS = {
     "public.kiotapi.com",
+    "publicfnb.kiotapi.com",
     "id.kiotviet.vn",
+    "api.fnb.kiotviet.vn",
+    "api-integration-booking.kiotviet.vn",
+}
+ALLOWED_TOKEN_URLS = {
+    "https://id.kiotviet.vn/connect/token",
+    "https://api.fnb.kiotviet.vn/identity/connect/token",
 }
 ALLOWED_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH"}
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +31,7 @@ class TokenRequest(BaseModel):
     client_id: str = Field(..., min_length=1)
     client_secret: str = Field(..., min_length=1)
     scopes: str = "PublicApi.Access"
+    token_url: str = "https://id.kiotviet.vn/connect/token"
 
 
 class ProxyRequest(BaseModel):
@@ -60,7 +68,7 @@ def _validate_target_url(raw_url: str) -> str:
     if parsed.scheme != "https" or parsed.netloc.lower() not in ALLOWED_HOSTS:
         raise HTTPException(
             status_code=400,
-            detail="URL không hợp lệ. Chỉ cho phép gọi tới https://public.kiotapi.com hoặc https://id.kiotviet.vn.",
+            detail="URL không hợp lệ. Chỉ cho phép gọi tới các domain KiotViet Public API (Retail, FnB, Salon/Booking).",
         )
     return url
 
@@ -89,10 +97,13 @@ def get_token(
     x_app_password: Optional[str] = Header(default=None),
 ):
     _verify_access(x_app_password)
+    token_url = payload.token_url.strip()
+    if token_url not in ALLOWED_TOKEN_URLS:
+        raise HTTPException(status_code=400, detail="Token URL không hợp lệ.")
     start = time.perf_counter()
     try:
         resp = requests.post(
-            "https://id.kiotviet.vn/connect/token",
+            token_url,
             data={
                 "scopes": payload.scopes,
                 "grant_type": "client_credentials",
@@ -246,3 +257,19 @@ def serve_collection():
     if os.path.exists(col_path):
         return FileResponse(col_path, media_type="application/json")
     raise HTTPException(status_code=404, detail="collection.json not found")
+
+
+@app.get("/collection_fnb.json")
+def serve_collection_fnb():
+    col_path = os.path.join(PUBLIC_DIR, "collection_fnb.json")
+    if os.path.exists(col_path):
+        return FileResponse(col_path, media_type="application/json")
+    raise HTTPException(status_code=404, detail="collection_fnb.json not found")
+
+
+@app.get("/collection_salon.json")
+def serve_collection_salon():
+    col_path = os.path.join(PUBLIC_DIR, "collection_salon.json")
+    if os.path.exists(col_path):
+        return FileResponse(col_path, media_type="application/json")
+    raise HTTPException(status_code=404, detail="collection_salon.json not found")

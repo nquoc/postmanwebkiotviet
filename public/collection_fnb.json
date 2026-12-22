@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "KiotViet Public API - FnB Collection",
+    "description": "Bộ endpoints KiotViet Public API ngành FnB (https://publicfnb.kiotapi.com)"
+  },
+  "item": [
+    {
+      "name": "1. Auth (Xác thực FnB)",
+      "item": [
+        {
+          "name": "Get Access Token (OAuth2 FnB)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "https://id.kiotviet.vn/connect/token" },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "scopes", "value": "PublicApi.Access.FNB" },
+                { "key": "grant_type", "value": "client_credentials" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Chi nhánh & Nhóm hàng",
+      "item": [
+        {
+          "name": "Danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/branches?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Danh sách nhóm hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/categories?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết nhóm hàng theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/categories/{id}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Hàng hóa (Products)",
+      "item": [
+        {
+          "name": "Danh sách hàng hóa",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/products?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết hàng hóa theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/products/{id}" }
+          }
+        },
+        {
+          "name": "Chi tiết hàng hóa theo Mã SP",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/products/code/{code}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Đơn hàng (Orders FnB)",
+      "item": [
+        {
+          "name": "Thêm mới đơn hàng (POST /orders/create)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{fnb_base_url}}/orders/create" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"customerId\": 0,\n  \"orderDetails\": [\n    {\n      \"productId\": 0,\n      \"quantity\": 1,\n      \"price\": 0,\n      \"note\": \"\",\n      \"rank\": 1\n    }\n  ],\n  \"deliveryDetail\": {\n    \"receiver\": \"\",\n    \"contactNumber\": \"\",\n    \"address\": \"\",\n    \"locationName\": \"\",\n    \"wardName\": \"\",\n    \"price\": 0,\n    \"status\": 3\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Truy vấn đơn hàng theo UUID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/orders/uuid/{Uuid}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Hóa đơn (Invoices FnB)",
+      "item": [
+        {
+          "name": "Danh sách hóa đơn",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/invoices?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/invoices/{id}" }
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo Mã HĐ",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/invoices/code/{code}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Khách hàng (Customers FnB)",
+      "item": [
+        {
+          "name": "Danh sách khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/customers?pageSize=20&currentItem=0" }
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/customers/{id}" }
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo Mã KH",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{fnb_base_url}}/customers/code/{code}" }
+          }
+        },
+        {
+          "name": "Thêm mới khách hàng",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{fnb_base_url}}/customers" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"KH_TEST_01\",\n  \"name\": \"Khách hàng Test\",\n  \"gender\": true,\n  \"contactNumber\": \"0900000000\",\n  \"address\": \"\",\n  \"email\": \"\",\n  \"comment\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật khách hàng",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{fnb_base_url}}/customers/{id}" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"KH_TEST_01\",\n  \"name\": \"Khách hàng Test Cập Nhật\",\n  \"gender\": true,\n  \"contactNumber\": \"0900000000\",\n  \"address\": \"\",\n  \"email\": \"\",\n  \"comment\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa khách hàng",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{fnb_base_url}}/customers/{id}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Webhooks FnB",
+      "item": [
+        {
+          "name": "Đăng ký Webhook mới",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{fnb_base_url}}/webhooks" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Webhook\": {\n    \"Type\": \"stock.update\",\n    \"Url\": \"https://example.com/webhook\",\n    \"IsActive\": true,\n    \"Description\": \"Webhook FnB\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy đăng ký Webhook",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{fnb_base_url}}/webhooks/{id}" }
+          }
+        }
+      ]
+    }
+  ]
+}

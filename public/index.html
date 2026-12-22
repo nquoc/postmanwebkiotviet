@@ -44,43 +44,64 @@
           <i data-lucide="send" class="w-4 h-4 text-white"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">KiotViet Retail API Studio</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">84 Endpoints</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">KiotViet API Studio</h1>
+            <span id="endpointCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">84 Endpoints</span>
+            <!-- Industry Switcher -->
+            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5 text-[11px] font-semibold">
+              <button onclick="switchIndustry('retail')" id="ind-btn-retail" class="px-2.5 py-1 rounded-md bg-blue-600 text-white transition cursor-pointer">Retail</button>
+              <button onclick="switchIndustry('fnb')" id="ind-btn-fnb" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">FnB</button>
+              <button onclick="switchIndustry('salon')" id="ind-btn-salon" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">Salon &amp; Booking</button>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-400">Web test Public API (Ngành hàng Retail) cho nội bộ • Lưu key trên trình duyệt</p>
+          <p id="industrySubtitle" class="text-[11px] text-slate-400">Retail Public API • public.kiotapi.com • Lưu key trên trình duyệt</p>
         </div>
       </div>
 
       <!-- Credentials Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
-          <span class="text-[11px] text-slate-400 font-medium">Retailer:</span>
-          <input id="credRetailer" type="text" placeholder="ten_gian_hang" class="bg-transparent text-xs text-white focus:outline-none w-28 font-mono" />
-        </div>
-        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
-          <span class="text-[11px] text-slate-400 font-medium">Client ID:</span>
-          <input id="credClientId" type="text" placeholder="client_id" class="bg-transparent text-xs text-white focus:outline-none w-36 font-mono" />
-        </div>
-        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
-          <span class="text-[11px] text-slate-400 font-medium">Secret:</span>
-          <input id="credClientSecret" type="password" placeholder="client_secret" class="bg-transparent text-xs text-white focus:outline-none w-32 font-mono" />
-          <button onclick="toggleSecretVisibility()" title="Hiện/Ẩn Secret" class="text-slate-400 hover:text-slate-200">
-            <i id="secretEyeIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <!-- OAuth2 Credentials (Retail / FnB) -->
+        <div id="oauthCredsBox" class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+            <span class="text-[11px] text-slate-400 font-medium">Retailer:</span>
+            <input id="credRetailer" type="text" placeholder="ten_gian_hang" class="bg-transparent text-xs text-white focus:outline-none w-28 font-mono" />
+          </div>
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+            <span class="text-[11px] text-slate-400 font-medium">Client ID:</span>
+            <input id="credClientId" type="text" placeholder="client_id" class="bg-transparent text-xs text-white focus:outline-none w-36 font-mono" />
+          </div>
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+            <span class="text-[11px] text-slate-400 font-medium">Secret:</span>
+            <input id="credClientSecret" type="password" placeholder="client_secret" class="bg-transparent text-xs text-white focus:outline-none w-32 font-mono" />
+            <button onclick="toggleSecretVisibility('credClientSecret')" title="Hiện/Ẩn Secret" class="text-slate-400 hover:text-slate-200">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <button id="btnGetToken" onclick="fetchAccessToken()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Lấy Token</span>
           </button>
+
+          <div id="tokenBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-slate-500" id="tokenDot"></span>
+            <span id="tokenStatusText">Chưa có token</span>
+          </div>
         </div>
 
-        <button id="btnGetToken" onclick="fetchAccessToken()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span>Lấy Token</span>
-        </button>
-
-        <div id="tokenBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-slate-500" id="tokenDot"></span>
-          <span id="tokenStatusText">Chưa có token</span>
+        <!-- PublicApiKey Credentials (Salon & Booking) -->
+        <div id="salonCredsBox" class="hidden flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-950 border border-purple-500/40 rounded-lg px-2.5 py-1.5 gap-1.5">
+            <span class="text-[11px] text-purple-300 font-medium">PublicApiKey:</span>
+            <input id="credPublicApiKey" type="password" placeholder="MQ==.base64.hash (Mã bảo mật Salon)" class="bg-transparent text-xs text-white focus:outline-none w-64 font-mono" />
+            <button onclick="toggleSecretVisibility('credPublicApiKey')" title="Hiện/Ẩn PublicApiKey" class="text-slate-400 hover:text-slate-200">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <span class="text-[11px] px-2.5 py-1.5 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30">Không cần Token OAuth2</span>
         </div>
 
-        <button onclick="clearSavedCreds()" title="Xóa credentials đã lưu khỏi trình duyệt" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 transition">
+        <button onclick="clearSavedCreds()" title="Xóa credentials của ngành hiện tại khỏi trình duyệt" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 transition">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
         </button>
 
@@ -227,10 +248,10 @@
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Headers tự động gắn từ thanh Credentials</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
                   <div class="bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800 truncate">
-                    <span class="text-slate-400">Retailer:</span> <span id="previewHeaderRetailer" class="text-slate-200">(trống)</span>
+                    <span id="previewHeader1Label" class="text-slate-400">Retailer:</span> <span id="previewHeaderRetailer" class="text-slate-200">(trống)</span>
                   </div>
                   <div class="bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800 truncate">
-                    <span class="text-slate-400">Authorization:</span> <span id="previewHeaderAuth" class="text-slate-200">(chưa có token)</span>
+                    <span id="previewHeader2Label" class="text-slate-400">Authorization:</span> <span id="previewHeaderAuth" class="text-slate-200">(chưa có token)</span>
                   </div>
                 </div>
               </div>
@@ -366,9 +387,46 @@
 
 <script>
 const BASE_URL = 'https://public.kiotapi.com';
+const FNB_BASE_URL = 'https://publicfnb.kiotapi.com';
+const SALON_BASE_URL = 'https://api-integration-booking.kiotviet.vn';
 const AUTH_URL = 'https://id.kiotviet.vn/connect/token';
 
+const INDUSTRIES = {
+  retail: {
+    label: 'Retail',
+    authType: 'oauth2',
+    scope: 'PublicApi.Access',
+    baseUrl: BASE_URL,
+    collectionUrl: '/collection.json',
+    subtitle: 'Retail Public API • public.kiotapi.com • Lưu key trên trình duyệt',
+    defaultFolderIdx: 1,
+    activeBtnCls: 'px-2.5 py-1 rounded-md bg-blue-600 text-white transition cursor-pointer',
+  },
+  fnb: {
+    label: 'FnB',
+    authType: 'oauth2',
+    scope: 'PublicApi.Access.FNB',
+    baseUrl: FNB_BASE_URL,
+    collectionUrl: '/collection_fnb.json',
+    subtitle: 'FnB Public API • publicfnb.kiotapi.com (Scope: PublicApi.Access.FNB)',
+    defaultFolderIdx: 1,
+    activeBtnCls: 'px-2.5 py-1 rounded-md bg-orange-600 text-white transition cursor-pointer',
+  },
+  salon: {
+    label: 'Salon & Booking',
+    authType: 'apikey',
+    scope: '',
+    baseUrl: SALON_BASE_URL,
+    collectionUrl: '/collection_salon.json',
+    subtitle: 'Salon & Booking API • api-integration-booking.kiotviet.vn (Header: PublicApiKey)',
+    defaultFolderIdx: 0,
+    activeBtnCls: 'px-2.5 py-1 rounded-md bg-purple-600 text-white transition cursor-pointer',
+  },
+};
+
 const state = {
+  industry: 'retail',
+  collectionsCache: {},
   collection: null,
   selectedItem: null,
   selectedFolder: '',
@@ -432,50 +490,93 @@ function methodBadgeClass(method) {
 }
 
 // =============================================================================
-// CREDENTIALS & PASSWORD
+// CREDENTIALS & PASSWORD (PER INDUSTRY)
 // =============================================================================
+function credKey(suffix) {
+  return `kv_${state.industry}_${suffix}`;
+}
+
+function loadCredentialsForIndustry() {
+  const cfg = INDUSTRIES[state.industry];
+  const isRetail = state.industry === 'retail';
+
+  document.getElementById('oauthCredsBox').classList.toggle('hidden', cfg.authType !== 'oauth2');
+  document.getElementById('salonCredsBox').classList.toggle('hidden', cfg.authType !== 'apikey');
+
+  if (cfg.authType === 'oauth2') {
+    document.getElementById('credRetailer').value =
+      localStorage.getItem(credKey('retailer')) ?? (isRetail ? (localStorage.getItem('kv_retailer') || '') : '');
+    document.getElementById('credClientId').value =
+      localStorage.getItem(credKey('client_id')) ?? (isRetail ? (localStorage.getItem('kv_client_id') || '') : '');
+    document.getElementById('credClientSecret').value =
+      localStorage.getItem(credKey('client_secret')) ?? (isRetail ? (localStorage.getItem('kv_client_secret') || '') : '');
+    state.accessToken =
+      localStorage.getItem(credKey('access_token')) ?? (isRetail ? (localStorage.getItem('kv_access_token') || '') : '');
+    state.tokenExpiresAt = Number(
+      localStorage.getItem(credKey('token_expires_at')) ?? (isRetail ? (localStorage.getItem('kv_token_expires_at') || 0) : 0)
+    );
+    updateTokenBadge();
+  } else {
+    document.getElementById('credPublicApiKey').value = localStorage.getItem('kv_salon_public_api_key') || '';
+    state.accessToken = '';
+    state.tokenExpiresAt = 0;
+  }
+  updateHeaderPreviews();
+}
+
 function loadStoredState() {
-  document.getElementById('credRetailer').value = localStorage.getItem('kv_retailer') || '';
-  document.getElementById('credClientId').value = localStorage.getItem('kv_client_id') || '';
-  document.getElementById('credClientSecret').value = localStorage.getItem('kv_client_secret') || '';
-  state.accessToken = localStorage.getItem('kv_access_token') || '';
-  state.tokenExpiresAt = Number(localStorage.getItem('kv_token_expires_at') || 0);
+  const savedInd = localStorage.getItem('kv_industry');
+  if (savedInd && INDUSTRIES[savedInd]) state.industry = savedInd;
   state.appPassword = localStorage.getItem('kv_app_password') || '';
 
   try {
     state.history = JSON.parse(localStorage.getItem('kv_history') || '[]');
   } catch { state.history = []; }
 
-  updateTokenBadge();
-  updateHeaderPreviews();
+  applyIndustryUI();
+  loadCredentialsForIndustry();
   renderHistory();
 }
 
 function saveCredentials() {
-  localStorage.setItem('kv_retailer', document.getElementById('credRetailer').value.trim());
-  localStorage.setItem('kv_client_id', document.getElementById('credClientId').value.trim());
-  localStorage.setItem('kv_client_secret', document.getElementById('credClientSecret').value.trim());
+  const cfg = INDUSTRIES[state.industry];
+  if (cfg.authType === 'oauth2') {
+    localStorage.setItem(credKey('retailer'), document.getElementById('credRetailer').value.trim());
+    localStorage.setItem(credKey('client_id'), document.getElementById('credClientId').value.trim());
+    localStorage.setItem(credKey('client_secret'), document.getElementById('credClientSecret').value.trim());
+  } else {
+    localStorage.setItem('kv_salon_public_api_key', document.getElementById('credPublicApiKey').value.trim());
+  }
   updateHeaderPreviews();
 }
 
-['credRetailer', 'credClientId', 'credClientSecret'].forEach((id) => {
+['credRetailer', 'credClientId', 'credClientSecret', 'credPublicApiKey'].forEach((id) => {
   document.getElementById(id).addEventListener('input', saveCredentials);
 });
 
 function clearSavedCreds() {
-  ['kv_retailer', 'kv_client_id', 'kv_client_secret', 'kv_access_token', 'kv_token_expires_at'].forEach((k) => localStorage.removeItem(k));
-  document.getElementById('credRetailer').value = '';
-  document.getElementById('credClientId').value = '';
-  document.getElementById('credClientSecret').value = '';
-  state.accessToken = '';
-  state.tokenExpiresAt = 0;
-  updateTokenBadge();
+  const cfg = INDUSTRIES[state.industry];
+  if (cfg.authType === 'oauth2') {
+    ['retailer', 'client_id', 'client_secret', 'access_token', 'token_expires_at'].forEach((k) => {
+      localStorage.removeItem(credKey(k));
+      if (state.industry === 'retail') localStorage.removeItem(`kv_${k}`);
+    });
+    document.getElementById('credRetailer').value = '';
+    document.getElementById('credClientId').value = '';
+    document.getElementById('credClientSecret').value = '';
+    state.accessToken = '';
+    state.tokenExpiresAt = 0;
+    updateTokenBadge();
+  } else {
+    localStorage.removeItem('kv_salon_public_api_key');
+    document.getElementById('credPublicApiKey').value = '';
+  }
   updateHeaderPreviews();
-  showToast('Đã xóa credentials khỏi trình duyệt');
+  showToast(`Đã xóa credentials ${cfg.label} khỏi trình duyệt`);
 }
 
-function toggleSecretVisibility() {
-  const input = document.getElementById('credClientSecret');
+function toggleSecretVisibility(inputId = 'credClientSecret') {
+  const input = document.getElementById(inputId);
   input.type = input.type === 'password' ? 'text' : 'password';
 }
 
@@ -499,11 +600,46 @@ function updateTokenBadge() {
 }
 
 function updateHeaderPreviews() {
-  const r = document.getElementById('credRetailer').value.trim();
-  document.getElementById('previewHeaderRetailer').textContent = r || '(trống)';
-  document.getElementById('previewHeaderAuth').textContent = state.accessToken
-    ? `Bearer ${state.accessToken.slice(0, 18)}...`
-    : '(chưa có token)';
+  const cfg = INDUSTRIES[state.industry];
+  const l1 = document.getElementById('previewHeader1Label');
+  const l2 = document.getElementById('previewHeader2Label');
+  const v1 = document.getElementById('previewHeaderRetailer');
+  const v2 = document.getElementById('previewHeaderAuth');
+
+  if (cfg.authType === 'apikey') {
+    const key = document.getElementById('credPublicApiKey').value.trim();
+    l1.textContent = 'PublicApiKey:';
+    v1.textContent = key ? `${key.slice(0, 14)}...` : '(chưa nhập)';
+    l2.textContent = 'Accept:';
+    v2.textContent = 'application/json';
+  } else {
+    const r = document.getElementById('credRetailer').value.trim();
+    l1.textContent = 'Retailer:';
+    v1.textContent = r || '(trống)';
+    l2.textContent = 'Authorization:';
+    v2.textContent = state.accessToken ? `Bearer ${state.accessToken.slice(0, 18)}...` : '(chưa có token)';
+  }
+}
+
+function applyIndustryUI() {
+  const cfg = INDUSTRIES[state.industry];
+  document.getElementById('industrySubtitle').textContent = cfg.subtitle;
+  Object.keys(INDUSTRIES).forEach((k) => {
+    const btn = document.getElementById(`ind-btn-${k}`);
+    btn.className = k === state.industry
+      ? INDUSTRIES[k].activeBtnCls
+      : 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer';
+  });
+}
+
+async function switchIndustry(ind) {
+  if (!INDUSTRIES[ind] || state.industry === ind) return;
+  state.industry = ind;
+  localStorage.setItem('kv_industry', ind);
+  applyIndustryUI();
+  loadCredentialsForIndustry();
+  await loadCollection();
+  showToast(`Đã chuyển sang ngành ${INDUSTRIES[ind].label}`);
 }
 
 async function checkServerHealth() {
@@ -559,13 +695,18 @@ async function fetchAccessToken() {
   btn.disabled = true;
   btn.classList.add('opacity-60');
   try {
+    const cfg = INDUSTRIES[state.industry];
     const res = await fetch('/api/index?fn=token', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-App-Password': state.appPassword || '',
       },
-      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        scopes: cfg.scope || 'PublicApi.Access',
+      }),
     });
     const data = await res.json();
     if (res.status === 401 && data.detail) {
@@ -580,8 +721,8 @@ async function fetchAccessToken() {
       state.accessToken = data.body.access_token;
       const expiresIn = Number(data.body.expires_in || 86400);
       state.tokenExpiresAt = Date.now() + expiresIn * 1000;
-      localStorage.setItem('kv_access_token', state.accessToken);
-      localStorage.setItem('kv_token_expires_at', String(state.tokenExpiresAt));
+      localStorage.setItem(credKey('access_token'), state.accessToken);
+      localStorage.setItem(credKey('token_expires_at'), String(state.tokenExpiresAt));
       updateTokenBadge();
       updateHeaderPreviews();
       showToast(`Lấy Access Token thành công (${data.elapsedMs} ms)`);
@@ -609,17 +750,23 @@ async function fetchAccessToken() {
 // COLLECTION LOADING & SIDEBAR
 // =============================================================================
 async function loadCollection() {
+  const cfg = INDUSTRIES[state.industry];
   try {
-    const res = await fetch('/collection.json');
-    state.collection = await res.json();
+    if (!state.collectionsCache[state.industry]) {
+      const res = await fetch(cfg.collectionUrl);
+      state.collectionsCache[state.industry] = await res.json();
+    }
+    state.collection = state.collectionsCache[state.industry];
+    const totalCount = (state.collection.item || []).reduce((acc, f) => acc + (f.item ? f.item.length : 0), 0);
+    document.getElementById('endpointCountBadge').textContent = `${totalCount} Endpoints`;
     renderCollection();
-    // Auto select Branches GET as friendly default
-    const defaultFolder = state.collection.item?.[1];
+
+    const defaultFolder = state.collection.item?.[cfg.defaultFolderIdx] || state.collection.item?.[0];
     const defaultItem = defaultFolder?.item?.[0];
     if (defaultItem) selectEndpoint(defaultFolder.name, defaultItem);
   } catch (e) {
     document.getElementById('collectionTree').innerHTML =
-      '<div class="text-rose-400 p-4 text-center">Không tải được collection.json</div>';
+      '<div class="text-rose-400 p-4 text-center">Không tải được file collection</div>';
   }
 }
 
@@ -690,6 +837,8 @@ function renderCollection() {
 function resolveVariables(raw) {
   return String(raw || '')
     .replaceAll('{{base_url}}', BASE_URL)
+    .replaceAll('{{fnb_base_url}}', FNB_BASE_URL)
+    .replaceAll('{{salon_base_url}}', SALON_BASE_URL)
     .replaceAll('{{auth_url}}', AUTH_URL);
 }
 
@@ -1011,9 +1160,16 @@ function buildHeadersObject(url) {
   });
   const isAuthCall = url.startsWith(AUTH_URL);
   if (!isAuthCall) {
-    const retailer = document.getElementById('credRetailer').value.trim();
-    if (retailer) headers['Retailer'] = retailer;
-    if (state.accessToken) headers['Authorization'] = `Bearer ${state.accessToken}`;
+    const cfg = INDUSTRIES[state.industry];
+    if (cfg.authType === 'apikey') {
+      const apiKey = document.getElementById('credPublicApiKey').value.trim();
+      if (apiKey) headers['PublicApiKey'] = apiKey;
+      if (!headers['Accept']) headers['Accept'] = 'application/json';
+    } else {
+      const retailer = document.getElementById('credRetailer').value.trim();
+      if (retailer) headers['Retailer'] = retailer;
+      if (state.accessToken) headers['Authorization'] = `Bearer ${state.accessToken}`;
+    }
   }
   return headers;
 }
@@ -1045,10 +1201,19 @@ async function sendRequest() {
   }
 
   if (!isAuthCall) {
-    const retailer = document.getElementById('credRetailer').value.trim();
-    if (!retailer || !state.accessToken) {
-      showToast('Cần nhập Retailer và bấm "Lấy Token" trước khi gọi API!');
-      return;
+    const cfg = INDUSTRIES[state.industry];
+    if (cfg.authType === 'apikey') {
+      const apiKey = document.getElementById('credPublicApiKey').value.trim();
+      if (!apiKey) {
+        showToast('Cần nhập PublicApiKey (Mã bảo mật Salon) ở thanh trên trước khi gọi API!');
+        return;
+      }
+    } else {
+      const retailer = document.getElementById('credRetailer').value.trim();
+      if (!retailer || !state.accessToken) {
+        showToast('Cần nhập Retailer và bấm "Lấy Token" trước khi gọi API!');
+        return;
+      }
     }
   }
 
@@ -1120,8 +1285,8 @@ async function sendRequest() {
     if (isAuthCall && data.body && data.body.access_token) {
       state.accessToken = data.body.access_token;
       state.tokenExpiresAt = Date.now() + Number(data.body.expires_in || 86400) * 1000;
-      localStorage.setItem('kv_access_token', state.accessToken);
-      localStorage.setItem('kv_token_expires_at', String(state.tokenExpiresAt));
+      localStorage.setItem(credKey('access_token'), state.accessToken);
+      localStorage.setItem(credKey('token_expires_at'), String(state.tokenExpiresAt));
       updateTokenBadge();
       updateHeaderPreviews();
     }
@@ -1144,8 +1309,17 @@ async function sendRequest() {
 }
 
 function getVietnameseErrorHint(status, body) {
-  if (status === 401) return '<b>401 Unauthorized:</b> Access Token đã hết hạn hoặc không hợp lệ. Hãy bấm lại nút <b>Lấy Token</b>.';
-  if (status === 403) return '<b>403 Forbidden:</b> Sai tên <b>Retailer</b>, gian hàng chưa kích hoạt gói Public API, hoặc tài khoản không có quyền truy cập endpoint này.';
+  const isSalon = INDUSTRIES[state.industry]?.authType === 'apikey';
+  if (status === 401) {
+    return isSalon
+      ? '<b>401 Unauthorized:</b> Mã <b>PublicApiKey</b> không hợp lệ hoặc kết nối API trên gian hàng Salon đang tắt.'
+      : '<b>401 Unauthorized:</b> Access Token đã hết hạn hoặc không hợp lệ. Hãy bấm lại nút <b>Lấy Token</b>.';
+  }
+  if (status === 403) {
+    return isSalon
+      ? '<b>403 Forbidden:</b> Gian hàng chưa bật quyền API hoặc chưa dùng gói Cao cấp ngành Salon.'
+      : '<b>403 Forbidden:</b> Sai tên <b>Retailer</b>, gian hàng chưa kích hoạt gói Public API, hoặc tài khoản không có quyền truy cập endpoint này.';
+  }
   if (status === 404) return '<b>404 Not Found:</b> Sai đường dẫn API hoặc không tìm thấy ID / Code chứng từ trên gian hàng.';
   if (status === 420 || status === 429) return '<b>Rate Limit (420/429):</b> Đã vượt giới hạn số request/giờ của KiotViet (mặc định GET tối đa 5.000 req/giờ). Chờ vài phút rồi thử lại.';
   if (status >= 400 && status < 500) {

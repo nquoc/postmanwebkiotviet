@@ -1,6 +1,11 @@
-# KiotViet Retail API Postman Web
+# KiotViet API Studio (Retail • FnB • Salon & Booking)
 
-Công cụ test **KiotViet Public API (Ngành hàng Retail)** dạng Postman chạy trực tiếp trên trình duyệt cho nhân sự nội bộ (NS), deploy miễn phí trên **Vercel** (không cần server riêng, không bị sleep).
+Công cụ test **KiotViet Public API** dạng Postman chạy trực tiếp trên trình duyệt cho nhân sự nội bộ (NS), deploy miễn phí trên **Vercel** (không cần server riêng, không bị sleep).
+
+## Hỗ trợ 3 ngành hàng
+- **Retail** (`https://public.kiotapi.com` — OAuth2 `PublicApi.Access`)
+- **FnB** (`https://publicfnb.kiotapi.com` — OAuth2 `PublicApi.Access.FNB`)
+- **Salon & Booking** (`https://api-integration-booking.kiotviet.vn` — Header `PublicApiKey`)
 
 ## Tính năng chính
 - Đầy đủ **14 nhóm / 84 endpoints** theo bộ tài liệu KiotViet Retail Public API.
