@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KiotViet Retail API Studio — Postman Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .json-key { color: #38bdf8; }
+    .json-string { color: #86efac; }
+    .json-number { color: #fbbf24; }
+    .json-boolean { color: #c084fc; }
+    .json-null { color: #94a3b8; font-style: italic; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP HEADER & CREDENTIALS -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 shrink-0">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <i data-lucide="send" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">KiotViet Retail API Studio</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">84 Endpoints</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Web test Public API (Ngành hàng Retail) cho nội bộ • Lưu key trên trình duyệt</p>
+        </div>
+      </div>
+
+      <!-- Credentials Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+          <span class="text-[11px] text-slate-400 font-medium">Retailer:</span>
+          <input id="credRetailer" type="text" placeholder="ten_gian_hang" class="bg-transparent text-xs text-white focus:outline-none w-28 font-mono" />
+        </div>
+        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+          <span class="text-[11px] text-slate-400 font-medium">Client ID:</span>
+          <input id="credClientId" type="text" placeholder="client_id" class="bg-transparent text-xs text-white focus:outline-none w-36 font-mono" />
+        </div>
+        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 gap-1.5">
+          <span class="text-[11px] text-slate-400 font-medium">Secret:</span>
+          <input id="credClientSecret" type="password" placeholder="client_secret" class="bg-transparent text-xs text-white focus:outline-none w-32 font-mono" />
+          <button onclick="toggleSecretVisibility()" title="Hiện/Ẩn Secret" class="text-slate-400 hover:text-slate-200">
+            <i id="secretEyeIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <button id="btnGetToken" onclick="fetchAccessToken()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>Lấy Token</span>
+        </button>
+
+        <div id="tokenBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-500" id="tokenDot"></span>
+          <span id="tokenStatusText">Chưa có token</span>
+        </div>
+
+        <button onclick="clearSavedCreds()" title="Xóa credentials đã lưu khỏi trình duyệt" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <!-- Safe Read-Only Toggle -->
+        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 cursor-pointer select-none" title="Bật để chặn nhầm POST/PUT/DELETE vào gian hàng thật">
+          <input id="readOnlyToggle" type="checkbox" checked onchange="onReadOnlyChange()" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" />
+          <span class="text-xs font-medium text-amber-300">Chỉ xem (GET)</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- LEFT SIDEBAR: COLLECTION & HISTORY -->
+    <aside class="w-80 bg-slate-900/70 border-r border-slate-800 flex flex-col shrink-0 min-h-0">
+      <!-- Sidebar Tabs -->
+      <div class="flex border-b border-slate-800 text-xs font-semibold">
+        <button id="sideTabCollection" onclick="switchSideTab('collection')" class="flex-1 py-2.5 text-blue-400 border-b-2 border-blue-500 bg-slate-900">
+          API Collection
+        </button>
+        <button id="sideTabHistory" onclick="switchSideTab('history')" class="flex-1 py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent">
+          Lịch sử (<span id="historyCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Collection Pane -->
+      <div id="paneCollection" class="flex-1 flex flex-col min-h-0">
+        <div class="p-2.5 space-y-2 border-b border-slate-800">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+            <input id="searchEndpoints" oninput="renderCollection()" type="text" placeholder="Tìm endpoint (vd: transfers, products...)" class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="flex gap-1 text-[11px]">
+            <button onclick="setMethodFilter('ALL')" data-mf="ALL" class="mf-btn px-2 py-1 rounded bg-blue-600 text-white font-semibold">ALL</button>
+            <button onclick="setMethodFilter('GET')" data-mf="GET" class="mf-btn px-2 py-1 rounded bg-slate-800 text-emerald-400 hover:bg-slate-700 font-semibold">GET</button>
+            <button onclick="setMethodFilter('POST')" data-mf="POST" class="mf-btn px-2 py-1 rounded bg-slate-800 text-amber-400 hover:bg-slate-700 font-semibold">POST</button>
+            <button onclick="setMethodFilter('PUT')" data-mf="PUT" class="mf-btn px-2 py-1 rounded bg-slate-800 text-sky-400 hover:bg-slate-700 font-semibold">PUT</button>
+            <button onclick="setMethodFilter('DELETE')" data-mf="DELETE" class="mf-btn px-2 py-1 rounded bg-slate-800 text-rose-400 hover:bg-slate-700 font-semibold">DEL</button>
+          </div>
+        </div>
+        <div id="collectionTree" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs">
+          <div class="text-slate-400 p-4 text-center">Đang tải danh sách API...</div>
+        </div>
+      </div>
+
+      <!-- History Pane -->
+      <div id="paneHistory" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="p-2.5 border-b border-slate-800 flex justify-between items-center">
+          <span class="text-xs text-slate-400">20 request gần nhất</span>
+          <button onclick="clearHistory()" class="text-[11px] text-rose-400 hover:underline">Xóa lịch sử</button>
+        </div>
+        <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs"></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: REQUEST + RESPONSE -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-slate-950">
+
+      <!-- REQUEST BAR -->
+      <div class="p-3 border-b border-slate-800 bg-slate-900/40 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="reqTitle" class="text-sm font-semibold text-white truncate">Chọn một API bên trái để bắt đầu test</span>
+            <span id="reqFolderTag" class="hidden text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="copyAsCurl()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 border border-slate-700 transition">
+              <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+              <span>Copy cURL</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="reqMethod" onchange="onMethodSelectChange()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-500">
+            <option value="GET" class="text-emerald-400">GET</option>
+            <option value="POST" class="text-amber-400">POST</option>
+            <option value="PUT" class="text-sky-400">PUT</option>
+            <option value="DELETE" class="text-rose-400">DELETE</option>
+          </select>
+          <input id="reqUrl" type="text" oninput="syncParamsFromUrlInput()" placeholder="https://public.kiotapi.com/branches?pageSize=20&currentItem=0" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500" />
+          <button id="btnSend" onclick="sendRequest()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-blue-600/20 transition cursor-pointer">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Gửi (Send)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SPLIT PANE: REQUEST CONFIG (TOP) & RESPONSE (BOTTOM) -->
+      <div class="flex-1 flex flex-col min-h-0">
+
+        <!-- REQUEST TABS & EDITOR -->
+        <section class="h-[44%] min-h-[200px] border-b border-slate-800 flex flex-col min-h-0">
+          <div class="flex items-center gap-1 px-3 border-b border-slate-800 bg-slate-900/30 text-xs shrink-0">
+            <button onclick="switchReqTab('params')" id="rtab-params" class="rtab-btn px-3 py-2 font-semibold text-blue-400 border-b-2 border-blue-500">
+              Params <span id="paramsBadge" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+            </button>
+            <button onclick="switchReqTab('headers')" id="rtab-headers" class="rtab-btn px-3 py-2 font-medium text-slate-400 hover:text-slate-200 border-b-2 border-transparent">
+              Headers
+            </button>
+            <button onclick="switchReqTab('body')" id="rtab-body" class="rtab-btn px-3 py-2 font-medium text-slate-400 hover:text-slate-200 border-b-2 border-transparent">
+              Body <span id="bodyDot" class="hidden inline-block w-1.5 h-1.5 rounded-full bg-amber-400 ml-1"></span>
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3">
+            <!-- PARAMS TAB -->
+            <div id="rpane-params" class="space-y-4">
+              <!-- Path Params -->
+              <div id="pathParamsBox" class="hidden space-y-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Path Params (trong URL như {id}, {code})</div>
+                <div id="pathParamsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              </div>
+
+              <!-- Query Params -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Query Params</span>
+                  <button onclick="addQueryParamRow()" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm tham số
+                  </button>
+                </div>
+                <div class="border border-slate-800 rounded-lg overflow-hidden">
+                  <table class="w-full text-xs">
+                    <thead class="bg-slate-900 text-slate-400 text-left">
+                      <tr>
+                        <th class="w-9 p-2 text-center">Bật</th>
+                        <th class="p-2">Key</th>
+                        <th class="p-2">Value</th>
+                        <th class="w-10 p-2"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="queryParamsBody" class="divide-y divide-slate-800/80"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- HEADERS TAB -->
+            <div id="rpane-headers" class="space-y-3 hidden">
+              <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 text-xs space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Headers tự động gắn từ thanh Credentials</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
+                  <div class="bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800 truncate">
+                    <span class="text-slate-400">Retailer:</span> <span id="previewHeaderRetailer" class="text-slate-200">(trống)</span>
+                  </div>
+                  <div class="bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800 truncate">
+                    <span class="text-slate-400">Authorization:</span> <span id="previewHeaderAuth" class="text-slate-200">(chưa có token)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Custom Headers</span>
+                <button onclick="addCustomHeaderRow()" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm header
+                </button>
+              </div>
+              <div class="border border-slate-800 rounded-lg overflow-hidden">
+                <table class="w-full text-xs">
+                  <thead class="bg-slate-900 text-slate-400 text-left">
+                    <tr>
+                      <th class="w-9 p-2 text-center">Bật</th>
+                      <th class="p-2">Key</th>
+                      <th class="p-2">Value</th>
+                      <th class="w-10 p-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="customHeadersBody" class="divide-y divide-slate-800/80"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- BODY TAB -->
+            <div id="rpane-body" class="space-y-2 hidden h-full flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3 text-xs">
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="bodyMode" value="none" onchange="onBodyModeChange()" class="accent-blue-500" />
+                    <span class="text-slate-300">none</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="bodyMode" value="raw" checked onchange="onBodyModeChange()" class="accent-blue-500" />
+                    <span class="text-slate-300">raw (JSON)</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="bodyMode" value="urlencoded" onchange="onBodyModeChange()" class="accent-blue-500" />
+                    <span class="text-slate-300">x-www-form-urlencoded</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="jsonValidMsg" class="text-[11px]"></span>
+                  <button onclick="formatBodyJson()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700">Format JSON</button>
+                  <button onclick="resetBodyToTemplate()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700">Reset mẫu</button>
+                </div>
+              </div>
+
+              <textarea id="rawBodyInput" oninput="validateBodyJson()" spellcheck="false" placeholder='{"key": "value"}' class="flex-1 min-h-[120px] w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+
+              <div id="urlencodedBox" class="hidden border border-slate-800 rounded-lg overflow-hidden">
+                <table class="w-full text-xs">
+                  <thead class="bg-slate-900 text-slate-400 text-left">
+                    <tr>
+                      <th class="p-2">Key</th>
+                      <th class="p-2">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="urlencodedBody" class="divide-y divide-slate-800/80"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESPONSE VIEWER -->
+        <section class="flex-1 flex flex-col min-h-0 bg-slate-950">
+          <div class="px-3 py-2 border-b border-slate-800 bg-slate-900/30 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3 text-xs">
+              <span class="font-semibold text-slate-300">Response</span>
+              <span id="respStatusBadge" class="hidden px-2 py-0.5 rounded font-mono font-semibold"></span>
+              <span id="respTimeBadge" class="hidden text-slate-400 font-mono"></span>
+              <span id="respSizeBadge" class="hidden text-slate-400 font-mono"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="respSearch" oninput="renderResponseBody()" type="text" placeholder="Lọc dòng trong JSON..." class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-blue-500 w-44" />
+              <div class="flex bg-slate-900 rounded border border-slate-800 p-0.5 text-[11px]">
+                <button onclick="switchRespTab('pretty')" id="resptab-pretty" class="px-2 py-0.5 rounded bg-slate-700 text-white font-medium">Pretty</button>
+                <button onclick="switchRespTab('raw')" id="resptab-raw" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Raw</button>
+                <button onclick="switchRespTab('headers')" id="resptab-headers" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Headers</button>
+              </div>
+              <button onclick="copyResponse()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- Error Hint Banner -->
+          <div id="errorHintBanner" class="hidden mx-3 mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2 shrink-0">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+            <div id="errorHintText"></div>
+          </div>
+
+          <div class="flex-1 overflow-auto p-3">
+            <pre id="respOutput" class="text-xs font-mono leading-relaxed text-slate-400 whitespace-pre-wrap break-words">Chọn một endpoint và bấm "Gửi (Send)" để xem kết quả trả về từ KiotViet API.</pre>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- PASSWORD MODAL (only shown if APP_PASSWORD is set on server) -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-white">Xác thực nội bộ</h2>
+          <p class="text-xs text-slate-400">Nhập mật khẩu để sử dụng KiotViet API Studio</p>
+        </div>
+      </div>
+      <input id="appPasswordInput" type="password" onkeydown="if(event.key==='Enter') submitAppPassword()" placeholder="Nhập mật khẩu..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" />
+      <div id="appPasswordError" class="hidden text-xs text-rose-400"></div>
+      <button onclick="submitAppPassword()" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition">Mở khóa</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white shadow-xl"></div>
+
+<script>
+const BASE_URL = 'https://public.kiotapi.com';
+const AUTH_URL = 'https://id.kiotviet.vn/connect/token';
+
+const state = {
+  collection: null,
+  selectedItem: null,
+  selectedFolder: '',
+  urlTemplate: '',
+  methodFilter: 'ALL',
+  sideTab: 'collection',
+  reqTab: 'params',
+  respTab: 'pretty',
+  queryParams: [],
+  pathParams: {},
+  customHeaders: [{ key: 'Content-Type', value: 'application/json', enabled: true }],
+  urlencodedParams: [],
+  lastResponse: null,
+  history: [],
+  accessToken: '',
+  tokenExpiresAt: 0,
+  appPassword: '',
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function syntaxHighlightJson(obj) {
+  const jsonStr = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+  return escapeHtml(jsonStr).replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    (match) => {
+      let cls = 'json-number';
+      if (/^"/.test(match)) {
+        cls = /:$/.test(match) ? 'json-key' : 'json-string';
+      } else if (/true|false/.test(match)) {
+        cls = 'json-boolean';
+      } else if (/null/.test(match)) {
+        cls = 'json-null';
+      }
+      return `<span class="${cls}">${match}</span>`;
+    }
+  );
+}
+
+function methodBadgeClass(method) {
+  switch ((method || 'GET').toUpperCase()) {
+    case 'GET': return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+    case 'POST': return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+    case 'PUT': return 'text-sky-400 bg-sky-500/10 border-sky-500/20';
+    case 'DELETE': return 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+    default: return 'text-slate-300 bg-slate-800 border-slate-700';
+  }
+}
+
+// =============================================================================
+// CREDENTIALS & PASSWORD
+// =============================================================================
+function loadStoredState() {
+  document.getElementById('credRetailer').value = localStorage.getItem('kv_retailer') || '';
+  document.getElementById('credClientId').value = localStorage.getItem('kv_client_id') || '';
+  document.getElementById('credClientSecret').value = localStorage.getItem('kv_client_secret') || '';
+  state.accessToken = localStorage.getItem('kv_access_token') || '';
+  state.tokenExpiresAt = Number(localStorage.getItem('kv_token_expires_at') || 0);
+  state.appPassword = localStorage.getItem('kv_app_password') || '';
+
+  try {
+    state.history = JSON.parse(localStorage.getItem('kv_history') || '[]');
+  } catch { state.history = []; }
+
+  updateTokenBadge();
+  updateHeaderPreviews();
+  renderHistory();
+}
+
+function saveCredentials() {
+  localStorage.setItem('kv_retailer', document.getElementById('credRetailer').value.trim());
+  localStorage.setItem('kv_client_id', document.getElementById('credClientId').value.trim());
+  localStorage.setItem('kv_client_secret', document.getElementById('credClientSecret').value.trim());
+  updateHeaderPreviews();
+}
+
+['credRetailer', 'credClientId', 'credClientSecret'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', saveCredentials);
+});
+
+function clearSavedCreds() {
+  ['kv_retailer', 'kv_client_id', 'kv_client_secret', 'kv_access_token', 'kv_token_expires_at'].forEach((k) => localStorage.removeItem(k));
+  document.getElementById('credRetailer').value = '';
+  document.getElementById('credClientId').value = '';
+  document.getElementById('credClientSecret').value = '';
+  state.accessToken = '';
+  state.tokenExpiresAt = 0;
+  updateTokenBadge();
+  updateHeaderPreviews();
+  showToast('Đã xóa credentials khỏi trình duyệt');
+}
+
+function toggleSecretVisibility() {
+  const input = document.getElementById('credClientSecret');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function updateTokenBadge() {
+  const dot = document.getElementById('tokenDot');
+  const txt = document.getElementById('tokenStatusText');
+  if (!state.accessToken) {
+    dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+    txt.textContent = 'Chưa có token';
+    return;
+  }
+  const remainSec = Math.floor((state.tokenExpiresAt - Date.now()) / 1000);
+  if (state.tokenExpiresAt && remainSec <= 0) {
+    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+    txt.textContent = 'Token hết hạn';
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+    const mins = remainSec > 0 ? Math.ceil(remainSec / 60) : '?';
+    txt.textContent = `Token OK (~${mins}p)`;
+  }
+}
+
+function updateHeaderPreviews() {
+  const r = document.getElementById('credRetailer').value.trim();
+  document.getElementById('previewHeaderRetailer').textContent = r || '(trống)';
+  document.getElementById('previewHeaderAuth').textContent = state.accessToken
+    ? `Bearer ${state.accessToken.slice(0, 18)}...`
+    : '(chưa có token)';
+}
+
+async function checkServerHealth() {
+  try {
+    const res = await fetch('/api/health');
+    const data = await res.json();
+    if (data.passwordRequired) {
+      if (state.appPassword) {
+        const v = await fetch('/api/verify-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: state.appPassword }),
+        });
+        if (v.ok) return;
+      }
+      document.getElementById('passwordModal').classList.remove('hidden');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function submitAppPassword() {
+  const pwd = document.getElementById('appPasswordInput').value;
+  const errEl = document.getElementById('appPasswordError');
+  errEl.classList.add('hidden');
+  const res = await fetch('/api/verify-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pwd }),
+  });
+  if (res.ok) {
+    state.appPassword = pwd;
+    localStorage.setItem('kv_app_password', pwd);
+    document.getElementById('passwordModal').classList.add('hidden');
+    showToast('Đã mở khóa truy cập');
+  } else {
+    errEl.textContent = 'Mật khẩu không đúng, vui lòng thử lại.';
+    errEl.classList.remove('hidden');
+  }
+}
+
+async function fetchAccessToken() {
+  saveCredentials();
+  const clientId = document.getElementById('credClientId').value.trim();
+  const clientSecret = document.getElementById('credClientSecret').value.trim();
+  if (!clientId || !clientSecret) {
+    showToast('Vui lòng nhập Client ID và Client Secret trước!');
+    return;
+  }
+
+  const btn = document.getElementById('btnGetToken');
+  btn.disabled = true;
+  btn.classList.add('opacity-60');
+  try {
+    const res = await fetch('/api/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-App-Password': state.appPassword || '',
+      },
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
+    });
+    const data = await res.json();
+    if (res.status === 401 && data.detail) {
+      document.getElementById('passwordModal').classList.remove('hidden');
+      return;
+    }
+    if (!res.ok) {
+      showToast(data.detail || 'Lỗi lấy token');
+      return;
+    }
+    if (data.body && data.body.access_token) {
+      state.accessToken = data.body.access_token;
+      const expiresIn = Number(data.body.expires_in || 86400);
+      state.tokenExpiresAt = Date.now() + expiresIn * 1000;
+      localStorage.setItem('kv_access_token', state.accessToken);
+      localStorage.setItem('kv_token_expires_at', String(state.tokenExpiresAt));
+      updateTokenBadge();
+      updateHeaderPreviews();
+      showToast(`Lấy Access Token thành công (${data.elapsedMs} ms)`);
+    } else {
+      state.lastResponse = {
+        statusCode: data.statusCode,
+        elapsedMs: data.elapsedMs,
+        headers: {},
+        body: data.body,
+        isJson: typeof data.body === 'object',
+        sizeBytes: JSON.stringify(data.body || '').length,
+      };
+      renderResponse();
+      showToast('KiotViet từ chối cấp Token — kiểm tra Client ID / Secret');
+    }
+  } catch (e) {
+    showToast('Lỗi kết nối tới backend proxy');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('opacity-60');
+  }
+}
+
+// =============================================================================
+// COLLECTION LOADING & SIDEBAR
+// =============================================================================
+async function loadCollection() {
+  try {
+    const res = await fetch('/collection.json');
+    state.collection = await res.json();
+    renderCollection();
+    // Auto select Branches GET as friendly default
+    const defaultFolder = state.collection.item?.[1];
+    const defaultItem = defaultFolder?.item?.[0];
+    if (defaultItem) selectEndpoint(defaultFolder.name, defaultItem);
+  } catch (e) {
+    document.getElementById('collectionTree').innerHTML =
+      '<div class="text-rose-400 p-4 text-center">Không tải được collection.json</div>';
+  }
+}
+
+function setMethodFilter(m) {
+  state.methodFilter = m;
+  document.querySelectorAll('.mf-btn').forEach((b) => {
+    const active = b.dataset.mf === m;
+    b.className = active
+      ? 'mf-btn px-2 py-1 rounded bg-blue-600 text-white font-semibold'
+      : 'mf-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold';
+  });
+  renderCollection();
+}
+
+function renderCollection() {
+  if (!state.collection) return;
+  const kw = document.getElementById('searchEndpoints').value.trim().toLowerCase();
+  const container = document.getElementById('collectionTree');
+  container.innerHTML = '';
+
+  (state.collection.item || []).forEach((folder, fIdx) => {
+    const items = (folder.item || []).filter((it) => {
+      const m = (it.request?.method || 'GET').toUpperCase();
+      if (state.methodFilter !== 'ALL' && m !== state.methodFilter) return false;
+      if (!kw) return true;
+      const rawUrl = typeof it.request?.url === 'string' ? it.request.url : (it.request?.url?.raw || '');
+      return (
+        it.name.toLowerCase().includes(kw) ||
+        folder.name.toLowerCase().includes(kw) ||
+        rawUrl.toLowerCase().includes(kw) ||
+        m.toLowerCase().includes(kw)
+      );
+    });
+
+    if (items.length === 0) return;
+
+    const details = document.createElement('details');
+    details.open = Boolean(kw) || fIdx === 1;
+    details.className = 'group rounded-lg border border-slate-800/80 bg-slate-900/50 overflow-hidden';
+
+    const summary = document.createElement('summary');
+    summary.className = 'cursor-pointer select-none px-2.5 py-2 font-semibold text-slate-200 hover:bg-slate-800/70 flex items-center justify-between gap-2';
+    summary.innerHTML = `<span class="truncate">${escapeHtml(folder.name)}</span><span class="text-[10px] text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">${items.length}</span>`;
+    details.appendChild(summary);
+
+    const list = document.createElement('div');
+    list.className = 'border-t border-slate-800/80 divide-y divide-slate-800/40';
+    items.forEach((it) => {
+      const m = (it.request?.method || 'GET').toUpperCase();
+      const isSelected = state.selectedItem === it;
+      const btn = document.createElement('button');
+      btn.className = `w-full text-left px-2.5 py-2 flex items-center gap-2 hover:bg-slate-800/70 transition ${isSelected ? 'bg-blue-600/15 border-l-2 border-blue-500' : ''}`;
+      btn.innerHTML = `
+        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 w-12 text-center ${methodBadgeClass(m)}">${m}</span>
+        <span class="truncate text-slate-200">${escapeHtml(it.name)}</span>
+      `;
+      btn.onclick = () => selectEndpoint(folder.name, it);
+      list.appendChild(btn);
+    });
+    details.appendChild(list);
+    container.appendChild(details);
+  });
+}
+
+// =============================================================================
+// ENDPOINT SELECTION & PARAMS SYNC
+// =============================================================================
+function resolveVariables(raw) {
+  return String(raw || '')
+    .replaceAll('{{base_url}}', BASE_URL)
+    .replaceAll('{{auth_url}}', AUTH_URL);
+}
+
+function selectEndpoint(folderName, item) {
+  state.selectedFolder = folderName;
+  state.selectedItem = item;
+  const req = item.request || {};
+  const method = (req.method || 'GET').toUpperCase();
+  const rawTemplate = resolveVariables(typeof req.url === 'string' ? req.url : (req.url?.raw || ''));
+
+  document.getElementById('reqTitle').textContent = item.name;
+  const tag = document.getElementById('reqFolderTag');
+  tag.textContent = folderName;
+  tag.classList.remove('hidden');
+
+  document.getElementById('reqMethod').value = method;
+  styleMethodSelect();
+
+  // Split path & query from template
+  const qIdx = rawTemplate.indexOf('?');
+  const basePathTemplate = qIdx >= 0 ? rawTemplate.slice(0, qIdx) : rawTemplate;
+  const queryStr = qIdx >= 0 ? rawTemplate.slice(qIdx + 1) : '';
+
+  state.urlTemplate = basePathTemplate;
+  state.pathParams = {};
+  const pathMatches = [...basePathTemplate.matchAll(/\{([a-zA-Z0-9_]+)\}/g)];
+  pathMatches.forEach((m) => { state.pathParams[m[1]] = ''; });
+
+  state.queryParams = [];
+  if (queryStr) {
+    queryStr.split('&').forEach((pair) => {
+      if (!pair) return;
+      const eq = pair.indexOf('=');
+      const k = eq >= 0 ? decodeURIComponent(pair.slice(0, eq)) : decodeURIComponent(pair);
+      const v = eq >= 0 ? decodeURIComponent(pair.slice(eq + 1)) : '';
+      state.queryParams.push({ key: k, value: v, enabled: true });
+    });
+  }
+
+  // Body setup
+  const body = req.body || {};
+  if (method === 'GET' || !body.mode) {
+    setBodyMode('none');
+    document.getElementById('rawBodyInput').value = '';
+    state.urlencodedParams = [];
+  } else if (body.mode === 'urlencoded') {
+    setBodyMode('urlencoded');
+    state.urlencodedParams = (body.urlencoded || []).map((x) => ({
+      key: x.key || '',
+      value: x.value || '',
+    }));
+    renderUrlencodedTable();
+  } else {
+    setBodyMode('raw');
+    document.getElementById('rawBodyInput').value = body.raw || '{}';
+  }
+
+  renderPathParams();
+  renderQueryParams();
+  rebuildUrlFromParts();
+  validateBodyJson();
+  renderCollection();
+}
+
+function styleMethodSelect() {
+  const sel = document.getElementById('reqMethod');
+  const m = sel.value;
+  const colors = { GET: 'text-emerald-400', POST: 'text-amber-400', PUT: 'text-sky-400', DELETE: 'text-rose-400' };
+  sel.className = `bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-500 ${colors[m] || 'text-white'}`;
+}
+
+function onMethodSelectChange() {
+  styleMethodSelect();
+}
+
+function renderPathParams() {
+  const box = document.getElementById('pathParamsBox');
+  const list = document.getElementById('pathParamsList');
+  const keys = Object.keys(state.pathParams);
+  if (keys.length === 0) {
+    box.classList.add('hidden');
+    list.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  list.innerHTML = '';
+  keys.forEach((k) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'flex items-center bg-slate-900 border border-amber-500/30 rounded-lg px-2.5 py-1.5 gap-2';
+    wrap.innerHTML = `
+      <span class="text-xs font-mono text-amber-300 shrink-0">{${escapeHtml(k)}}</span>
+      <input type="text" value="${escapeHtml(state.pathParams[k] || '')}" placeholder="Nhập ${escapeHtml(k)}..." class="flex-1 bg-transparent text-xs font-mono text-white focus:outline-none" />
+    `;
+    wrap.querySelector('input').addEventListener('input', (e) => {
+      state.pathParams[k] = e.target.value;
+      rebuildUrlFromParts();
+    });
+    list.appendChild(wrap);
+  });
+}
+
+function renderQueryParams() {
+  const tbody = document.getElementById('queryParamsBody');
+  tbody.innerHTML = '';
+  state.queryParams.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="p-1.5 text-center"><input type="checkbox" ${row.enabled ? 'checked' : ''} class="accent-blue-500 cursor-pointer" /></td>
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.key)}" placeholder="key" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100 focus:outline-none focus:border-blue-500" /></td>
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.value)}" placeholder="value" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100 focus:outline-none focus:border-blue-500" /></td>
+      <td class="p-1.5 text-center"><button class="text-slate-500 hover:text-rose-400">✕</button></td>
+    `;
+    const [chk, keyInp, valInp] = tr.querySelectorAll('input');
+    chk.addEventListener('change', (e) => { row.enabled = e.target.checked; rebuildUrlFromParts(); });
+    keyInp.addEventListener('input', (e) => { row.key = e.target.value; rebuildUrlFromParts(); });
+    valInp.addEventListener('input', (e) => { row.value = e.target.value; rebuildUrlFromParts(); });
+    tr.querySelector('button').addEventListener('click', () => {
+      state.queryParams.splice(idx, 1);
+      renderQueryParams();
+      rebuildUrlFromParts();
+    });
+    tbody.appendChild(tr);
+  });
+
+  const activeCount = state.queryParams.filter((p) => p.enabled && p.key).length + Object.keys(state.pathParams).length;
+  document.getElementById('paramsBadge').textContent = String(activeCount);
+}
+
+function addQueryParamRow() {
+  state.queryParams.push({ key: '', value: '', enabled: true });
+  renderQueryParams();
+}
+
+function rebuildUrlFromParts() {
+  let path = state.urlTemplate || BASE_URL;
+  Object.entries(state.pathParams).forEach(([k, v]) => {
+    if (v && v.trim() !== '') {
+      path = path.replaceAll(`{${k}}`, encodeURIComponent(v.trim()));
+    }
+  });
+  const activeQuery = state.queryParams
+    .filter((q) => q.enabled && q.key.trim() !== '')
+    .map((q) => `${encodeURIComponent(q.key.trim())}=${encodeURIComponent(q.value)}`)
+    .join('&');
+  document.getElementById('reqUrl').value = activeQuery ? `${path}?${activeQuery}` : path;
+}
+
+function syncParamsFromUrlInput() {
+  const full = document.getElementById('reqUrl').value;
+  const qIdx = full.indexOf('?');
+  const base = qIdx >= 0 ? full.slice(0, qIdx) : full;
+  if (!base.includes('{')) {
+    state.urlTemplate = base;
+  }
+  const qStr = qIdx >= 0 ? full.slice(qIdx + 1) : '';
+  state.queryParams = [];
+  if (qStr) {
+    qStr.split('&').forEach((pair) => {
+      if (!pair) return;
+      const eq = pair.indexOf('=');
+      const k = eq >= 0 ? decodeURIComponent(pair.slice(0, eq)) : decodeURIComponent(pair);
+      const v = eq >= 0 ? decodeURIComponent(pair.slice(eq + 1)) : '';
+      state.queryParams.push({ key: k, value: v, enabled: true });
+    });
+  }
+  renderQueryParams();
+}
+
+// =============================================================================
+// CUSTOM HEADERS & BODY
+// =============================================================================
+function renderCustomHeaders() {
+  const tbody = document.getElementById('customHeadersBody');
+  tbody.innerHTML = '';
+  state.customHeaders.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="p-1.5 text-center"><input type="checkbox" ${row.enabled ? 'checked' : ''} class="accent-blue-500" /></td>
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.key)}" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100" /></td>
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.value)}" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100" /></td>
+      <td class="p-1.5 text-center"><button class="text-slate-500 hover:text-rose-400">✕</button></td>
+    `;
+    const [chk, kInp, vInp] = tr.querySelectorAll('input');
+    chk.addEventListener('change', (e) => { row.enabled = e.target.checked; });
+    kInp.addEventListener('input', (e) => { row.key = e.target.value; });
+    vInp.addEventListener('input', (e) => { row.value = e.target.value; });
+    tr.querySelector('button').addEventListener('click', () => {
+      state.customHeaders.splice(idx, 1);
+      renderCustomHeaders();
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function addCustomHeaderRow() {
+  state.customHeaders.push({ key: '', value: '', enabled: true });
+  renderCustomHeaders();
+}
+
+function getBodyMode() {
+  const checked = document.querySelector('input[name="bodyMode"]:checked');
+  return checked ? checked.value : 'none';
+}
+
+function setBodyMode(mode) {
+  document.querySelectorAll('input[name="bodyMode"]').forEach((r) => {
+    r.checked = r.value === mode;
+  });
+  onBodyModeChange();
+}
+
+function onBodyModeChange() {
+  const mode = getBodyMode();
+  const rawEl = document.getElementById('rawBodyInput');
+  const urlEl = document.getElementById('urlencodedBox');
+  const dot = document.getElementById('bodyDot');
+  rawEl.classList.toggle('hidden', mode !== 'raw');
+  urlEl.classList.toggle('hidden', mode !== 'urlencoded');
+  dot.classList.toggle('hidden', mode === 'none');
+}
+
+function renderUrlencodedTable() {
+  const tbody = document.getElementById('urlencodedBody');
+  tbody.innerHTML = '';
+  state.urlencodedParams.forEach((row) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.key)}" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100" /></td>
+      <td class="p-1.5"><input type="text" value="${escapeHtml(row.value)}" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 font-mono text-slate-100" /></td>
+    `;
+    const [kInp, vInp] = tr.querySelectorAll('input');
+    kInp.addEventListener('input', (e) => { row.key = e.target.value; });
+    vInp.addEventListener('input', (e) => { row.value = e.target.value; });
+    tbody.appendChild(tr);
+  });
+}
+
+function validateBodyJson() {
+  const msg = document.getElementById('jsonValidMsg');
+  if (getBodyMode() !== 'raw') { msg.textContent = ''; return true; }
+  const txt = document.getElementById('rawBodyInput').value.trim();
+  if (!txt) { msg.textContent = ''; return true; }
+  try {
+    JSON.parse(txt);
+    msg.textContent = 'JSON hợp lệ';
+    msg.className = 'text-[11px] text-emerald-400';
+    return true;
+  } catch (e) {
+    msg.textContent = 'JSON chưa hợp lệ';
+    msg.className = 'text-[11px] text-rose-400';
+    return false;
+  }
+}
+
+function formatBodyJson() {
+  const el = document.getElementById('rawBodyInput');
+  try {
+    el.value = JSON.stringify(JSON.parse(el.value), null, 2);
+    validateBodyJson();
+  } catch {
+    showToast('JSON đang lỗi cú pháp, chưa format được');
+  }
+}
+
+function resetBodyToTemplate() {
+  if (!state.selectedItem) return;
+  const raw = state.selectedItem.request?.body?.raw || '{}';
+  document.getElementById('rawBodyInput').value = raw;
+  validateBodyJson();
+}
+
+// =============================================================================
+// TABS & SAFETY
+// =============================================================================
+function switchSideTab(tab) {
+  state.sideTab = tab;
+  document.getElementById('paneCollection').classList.toggle('hidden', tab !== 'collection');
+  document.getElementById('paneHistory').classList.toggle('hidden', tab !== 'history');
+  document.getElementById('sideTabCollection').className = tab === 'collection'
+    ? 'flex-1 py-2.5 text-blue-400 border-b-2 border-blue-500 bg-slate-900'
+    : 'flex-1 py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent';
+  document.getElementById('sideTabHistory').className = tab === 'history'
+    ? 'flex-1 py-2.5 text-blue-400 border-b-2 border-blue-500 bg-slate-900'
+    : 'flex-1 py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent';
+}
+
+function switchReqTab(tab) {
+  state.reqTab = tab;
+  ['params', 'headers', 'body'].forEach((t) => {
+    document.getElementById(`rpane-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`rtab-${t}`).className = t === tab
+      ? 'rtab-btn px-3 py-2 font-semibold text-blue-400 border-b-2 border-blue-500'
+      : 'rtab-btn px-3 py-2 font-medium text-slate-400 hover:text-slate-200 border-b-2 border-transparent';
+  });
+}
+
+function switchRespTab(tab) {
+  state.respTab = tab;
+  ['pretty', 'raw', 'headers'].forEach((t) => {
+    document.getElementById(`resptab-${t}`).className = t === tab
+      ? 'px-2 py-0.5 rounded bg-slate-700 text-white font-medium'
+      : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
+  });
+  renderResponseBody();
+}
+
+function onReadOnlyChange() {
+  const checked = document.getElementById('readOnlyToggle').checked;
+  showToast(checked ? 'Đã bật chế độ Chỉ xem (GET Only)' : 'Đã cho phép gửi POST / PUT / DELETE');
+}
+
+// =============================================================================
+// SEND REQUEST & RESPONSE RENDER
+// =============================================================================
+function buildHeadersObject(url) {
+  const headers = {};
+  state.customHeaders.forEach((h) => {
+    if (h.enabled && h.key.trim()) headers[h.key.trim()] = h.value;
+  });
+  const isAuthCall = url.startsWith(AUTH_URL);
+  if (!isAuthCall) {
+    const retailer = document.getElementById('credRetailer').value.trim();
+    if (retailer) headers['Retailer'] = retailer;
+    if (state.accessToken) headers['Authorization'] = `Bearer ${state.accessToken}`;
+  }
+  return headers;
+}
+
+async function sendRequest() {
+  const method = document.getElementById('reqMethod').value.toUpperCase();
+  const url = document.getElementById('reqUrl').value.trim();
+  if (!url) {
+    showToast('URL không được để trống');
+    return;
+  }
+
+  // Check unresolved path params
+  const missingParam = url.match(/\{([a-zA-Z0-9_]+)\}/);
+  if (missingParam) {
+    showToast(`Bạn chưa điền tham số đường dẫn {${missingParam[1]}} trong tab Params`);
+    switchReqTab('params');
+    return;
+  }
+
+  const isAuthCall = url.startsWith(AUTH_URL);
+  if (!isAuthCall && method !== 'GET') {
+    if (document.getElementById('readOnlyToggle').checked) {
+      showToast('Đang bật chế độ Chỉ xem (GET). Bỏ tick ở góc phải trên để gửi ' + method);
+      return;
+    }
+    const ok = confirm(`Xác nhận gửi request ${method} tới:\n${url}\n\nThao tác này có thể làm thay đổi dữ liệu thật trên gian hàng!`);
+    if (!ok) return;
+  }
+
+  if (!isAuthCall) {
+    const retailer = document.getElementById('credRetailer').value.trim();
+    if (!retailer || !state.accessToken) {
+      showToast('Cần nhập Retailer và bấm "Lấy Token" trước khi gọi API!');
+      return;
+    }
+  }
+
+  const bodyMode = method === 'GET' ? 'none' : getBodyMode();
+  let bodyPayload = null;
+  if (bodyMode === 'raw') {
+    const rawTxt = document.getElementById('rawBodyInput').value.trim();
+    if (rawTxt) {
+      try {
+        bodyPayload = JSON.parse(rawTxt);
+      } catch {
+        bodyPayload = rawTxt;
+      }
+    }
+  } else if (bodyMode === 'urlencoded') {
+    const cid = document.getElementById('credClientId').value.trim();
+    const csec = document.getElementById('credClientSecret').value.trim();
+    bodyPayload = {};
+    state.urlencodedParams.forEach((p) => {
+      if (p.key) {
+        bodyPayload[p.key] = p.value
+          .replaceAll('{{client_id}}', cid)
+          .replaceAll('{{client_secret}}', csec);
+      }
+    });
+  }
+
+  const headers = buildHeadersObject(url);
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  btn.classList.add('opacity-60');
+  document.getElementById('respOutput').textContent = 'Đang gửi request qua Proxy tới KiotViet...';
+  document.getElementById('errorHintBanner').classList.add('hidden');
+
+  try {
+    const res = await fetch('/api/proxy', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-App-Password': state.appPassword || '',
+      },
+      body: JSON.stringify({
+        method,
+        url,
+        headers,
+        body: bodyPayload,
+        body_mode: bodyMode,
+      }),
+    });
+    const data = await res.json();
+    if (res.status === 401 && data.detail) {
+      document.getElementById('passwordModal').classList.remove('hidden');
+      return;
+    }
+    if (!res.ok) {
+      state.lastResponse = {
+        statusCode: res.status,
+        elapsedMs: 0,
+        headers: {},
+        body: data,
+        isJson: true,
+        sizeBytes: JSON.stringify(data).length,
+      };
+      renderResponse();
+      return;
+    }
+
+    // Auto save token if user ran Auth endpoint manually
+    if (isAuthCall && data.body && data.body.access_token) {
+      state.accessToken = data.body.access_token;
+      state.tokenExpiresAt = Date.now() + Number(data.body.expires_in || 86400) * 1000;
+      localStorage.setItem('kv_access_token', state.accessToken);
+      localStorage.setItem('kv_token_expires_at', String(state.tokenExpiresAt));
+      updateTokenBadge();
+      updateHeaderPreviews();
+    }
+
+    state.lastResponse = data;
+    renderResponse();
+    pushHistory({
+      name: state.selectedItem?.name || url,
+      method,
+      url,
+      statusCode: data.statusCode,
+      time: new Date().toLocaleTimeString('vi-VN'),
+    });
+  } catch (e) {
+    document.getElementById('respOutput').textContent = 'Lỗi gọi backend proxy: ' + e;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('opacity-60');
+  }
+}
+
+function getVietnameseErrorHint(status, body) {
+  if (status === 401) return '<b>401 Unauthorized:</b> Access Token đã hết hạn hoặc không hợp lệ. Hãy bấm lại nút <b>Lấy Token</b>.';
+  if (status === 403) return '<b>403 Forbidden:</b> Sai tên <b>Retailer</b>, gian hàng chưa kích hoạt gói Public API, hoặc tài khoản không có quyền truy cập endpoint này.';
+  if (status === 404) return '<b>404 Not Found:</b> Sai đường dẫn API hoặc không tìm thấy ID / Code chứng từ trên gian hàng.';
+  if (status === 420 || status === 429) return '<b>Rate Limit (420/429):</b> Đã vượt giới hạn số request/giờ của KiotViet (mặc định GET tối đa 5.000 req/giờ). Chờ vài phút rồi thử lại.';
+  if (status >= 400 && status < 500) {
+    const msg = body?.responseStatus?.message || body?.ResponseStatus?.Message || body?.message || '';
+    return `<b>Lỗi dữ liệu đầu vào (${status}):</b> ${msg ? escapeHtml(msg) : 'Kiểm tra lại tham số Query hoặc định dạng JSON Body.'}`;
+  }
+  if (status >= 500) return `<b>Lỗi máy chủ KiotViet (${status}):</b> Phía server KiotViet đang gặp lỗi xử lý. Thử lại sau ít phút.`;
+  return '';
+}
+
+function renderResponse() {
+  const r = state.lastResponse;
+  if (!r) return;
+
+  const badge = document.getElementById('respStatusBadge');
+  badge.classList.remove('hidden');
+  badge.textContent = `HTTP ${r.statusCode}`;
+  badge.className = r.statusCode >= 200 && r.statusCode < 300
+    ? 'px-2 py-0.5 rounded font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+    : 'px-2 py-0.5 rounded font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+
+  const tBadge = document.getElementById('respTimeBadge');
+  tBadge.classList.remove('hidden');
+  tBadge.textContent = `${r.elapsedMs} ms`;
+
+  const sBadge = document.getElementById('respSizeBadge');
+  sBadge.classList.remove('hidden');
+  const kb = (Number(r.sizeBytes || 0) / 1024).toFixed(2);
+  sBadge.textContent = `${kb} KB`;
+
+  const hintBanner = document.getElementById('errorHintBanner');
+  const hint = getVietnameseErrorHint(r.statusCode, r.body);
+  if (hint) {
+    document.getElementById('errorHintText').innerHTML = hint;
+    hintBanner.classList.remove('hidden');
+  } else {
+    hintBanner.classList.add('hidden');
+  }
+
+  renderResponseBody();
+}
+
+function renderResponseBody() {
+  const r = state.lastResponse;
+  const out = document.getElementById('respOutput');
+  if (!r) return;
+
+  if (state.respTab === 'headers') {
+    out.innerHTML = syntaxHighlightJson(r.headers || {});
+    return;
+  }
+
+  const filter = document.getElementById('respSearch').value.trim().toLowerCase();
+  if (state.respTab === 'raw') {
+    const rawStr = typeof r.body === 'string' ? r.body : JSON.stringify(r.body);
+    out.textContent = rawStr;
+    return;
+  }
+
+  let pretty = typeof r.body === 'string' ? r.body : JSON.stringify(r.body, null, 2);
+  if (filter) {
+    const matched = pretty.split('\n').filter((line) => line.toLowerCase().includes(filter));
+    out.textContent = matched.length ? matched.join('\n') : '(Không tìm thấy dòng nào khớp từ khóa)';
+    return;
+  }
+
+  if (typeof r.body === 'object' && r.body !== null) {
+    out.innerHTML = syntaxHighlightJson(r.body);
+  } else {
+    out.textContent = pretty;
+  }
+}
+
+function copyResponse() {
+  if (!state.lastResponse) return;
+  const txt = typeof state.lastResponse.body === 'string'
+    ? state.lastResponse.body
+    : JSON.stringify(state.lastResponse.body, null, 2);
+  navigator.clipboard.writeText(txt);
+  showToast('Đã copy Response JSON');
+}
+
+function copyAsCurl() {
+  const method = document.getElementById('reqMethod').value.toUpperCase();
+  const url = document.getElementById('reqUrl').value.trim();
+  const headers = buildHeadersObject(url);
+  let cmd = `curl -X ${method} "${url}"`;
+  Object.entries(headers).forEach(([k, v]) => {
+    cmd += ` \\\n  -H "${k}: ${v}"`;
+  });
+  if (method !== 'GET' && getBodyMode() === 'raw') {
+    const bodyTxt = document.getElementById('rawBodyInput').value.trim();
+    if (bodyTxt) cmd += ` \\\n  -d '${bodyTxt.replace(/'/g, "'\\''")}'`;
+  }
+  navigator.clipboard.writeText(cmd);
+  showToast('Đã copy lệnh cURL');
+}
+
+// =============================================================================
+// HISTORY
+// =============================================================================
+function pushHistory(entry) {
+  state.history.unshift(entry);
+  state.history = state.history.slice(0, 20);
+  localStorage.setItem('kv_history', JSON.stringify(state.history));
+  renderHistory();
+}
+
+function clearHistory() {
+  state.history = [];
+  localStorage.removeItem('kv_history');
+  renderHistory();
+}
+
+function renderHistory() {
+  document.getElementById('historyCount').textContent = String(state.history.length);
+  const el = document.getElementById('historyList');
+  if (state.history.length === 0) {
+    el.innerHTML = '<div class="text-slate-500 p-4 text-center">Chưa có request nào được gửi</div>';
+    return;
+  }
+  el.innerHTML = '';
+  state.history.forEach((h) => {
+    const btn = document.createElement('button');
+    btn.className = 'w-full text-left p-2 rounded-lg bg-slate-900/70 hover:bg-slate-800 border border-slate-800 space-y-1 transition';
+    const stCls = h.statusCode >= 200 && h.statusCode < 300 ? 'text-emerald-400' : 'text-rose-400';
+    btn.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${methodBadgeClass(h.method)}">${escapeHtml(h.method)}</span>
+        <span class="text-[10px] font-mono ${stCls}">${h.statusCode} • ${escapeHtml(h.time)}</span>
+      </div>
+      <div class="text-xs font-medium text-slate-200 truncate">${escapeHtml(h.name)}</div>
+      <div class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(h.url)}</div>
+    `;
+    btn.onclick = () => {
+      document.getElementById('reqMethod').value = h.method;
+      styleMethodSelect();
+      document.getElementById('reqUrl').value = h.url;
+      syncParamsFromUrlInput();
+      showToast('Đã nạp lại từ lịch sử');
+    };
+    el.appendChild(btn);
+  });
+}
+
+// =============================================================================
+// INIT
+// =============================================================================
+renderCustomHeaders();
+loadStoredState();
+checkServerHealth();
+loadCollection();
+setInterval(updateTokenBadge, 30000);
+lucide.createIcons();
+</script>
+</body>
+</html>

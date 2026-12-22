@@ -1,0 +1,2540 @@
+{
+  "info": {
+    "_postman_id": "kiotviet-retail-public-api-full-v1",
+    "name": "KiotViet Public API - Full Retail Collection",
+    "description": "Bộ Postman Collection đầy đủ tất cả endpoints theo tài liệu KiotViet Public API (Ngành hàng Retail).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "auth_url",
+      "value": "https://id.kiotviet.vn/connect/token",
+      "type": "string"
+    },
+    {
+      "key": "base_url",
+      "value": "https://public.kiotapi.com",
+      "type": "string"
+    },
+    {
+      "key": "retailer",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_secret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth (Xác thực)",
+      "item": [
+        {
+          "name": "Get Access Token (OAuth2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "scopes",
+                  "value": "PublicApi.Access",
+                  "type": "text"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{client_secret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{auth_url}}",
+              "host": [
+                "{{auth_url}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Hệ thống & Danh mục chung",
+      "item": [
+        {
+          "name": "Danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/branches?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách tài khoản ngân hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/BankAccounts?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "BankAccounts"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thiết lập gian hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settings"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách người dùng (Nhân viên)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách kênh bán",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/salechannel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "salechannel"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách địa điểm (Tỉnh/Thành - Quận/Huyện)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết thuế",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tax/detail",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tax",
+                "detail"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Nhóm hàng, Thuộc tính & Thương hiệu",
+      "item": [
+        {
+          "name": "Danh sách nhóm hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết nhóm hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới nhóm hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Nhóm hàng mới\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật nhóm hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Nhóm hàng cập nhật\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa nhóm hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách thuộc tính hàng hóa",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attributes/allwithdistinctvalue",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attributes",
+                "allwithdistinctvalue"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách thương hiệu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/trademark?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "trademark"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Hàng hóa & Tồn kho (Products)",
+      "item": [
+        {
+          "name": "Danh sách hàng hóa (kèm Bảo hành)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products?includeWarranties=true&pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "includeWarranties",
+                  "value": "true"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết hàng hóa theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết hàng hóa theo Mã SP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/code/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "code",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới hàng hóa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SP001\",\n  \"name\": \"Sản phẩm mới\",\n  \"categoryId\": 0,\n  \"basePrice\": 100000\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật hàng hóa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sản phẩm cập nhật\",\n  \"basePrice\": 120000\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa hàng hóa",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới danh sách hàng hóa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/listaddproducts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "listaddproducts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listProducts\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật danh sách hàng hóa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/listupdatedproducts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "listupdatedproducts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listProducts\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Lấy tồn kho hàng hóa (ProductOnHands)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productOnHands?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productOnHands"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Bảng giá (Pricebooks)",
+      "item": [
+        {
+          "name": "Danh sách bảng giá",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pricebooks?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pricebooks"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết bảng giá theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pricebooks/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pricebooks",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cập nhật chi tiết bảng giá",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pricebooks/detail",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pricebooks",
+                "detail"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priceBookId\": 0,\n  \"products\": []\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Khách hàng & Nhóm khách hàng (Customers)",
+      "item": [
+        {
+          "name": "Danh sách khách hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers?contactNumber=&pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "contactNumber",
+                  "value": ""
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo Mã KH",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/code/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "code",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới khách hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách hàng mới\",\n  \"contactNumber\": \"0901234567\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật khách hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách hàng cập nhật\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa khách hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách nhóm khách hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/group",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "group"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới danh sách khách hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/listaddcutomers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "listaddcutomers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listCustomers\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật danh sách khách hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/listupdatecustomers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "listupdatecustomers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listCustomers\": []\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Nhà cung cấp (Suppliers)",
+      "item": [
+        {
+          "name": "Danh sách nhà cung cấp",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suppliers?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suppliers"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết nhà cung cấp theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suppliers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suppliers",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết nhà cung cấp theo Mã NCC",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suppliers/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suppliers",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới nhà cung cấp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suppliers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nhà cung cấp mới\",\n  \"contactNumber\": \"0909999999\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật nhà cung cấp",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/suppliers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "suppliers",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nhà cung cấp cập nhật\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Đặt hàng (Orders)",
+      "item": [
+        {
+          "name": "Danh sách đơn đặt hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách đơn đặt hàng treo (Phiếu tạm & Đang xử lý)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders?status=1&status=2&pageSize=100&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "2"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết đơn đặt hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết đơn đặt hàng theo Mã ĐH",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/code/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "code",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới đơn đặt hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"customerId\": 0,\n  \"orderDetails\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật đơn đặt hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy đơn đặt hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Hóa đơn & Hóa đơn điện tử (Invoices)",
+      "item": [
+        {
+          "name": "Danh sách hóa đơn",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo Mã HĐ",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices/code/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices",
+                "code",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới hóa đơn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"customerId\": 0,\n  \"invoiceDetails\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật hóa đơn",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Cập nhật hóa đơn\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy hóa đơn",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoices/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "invoices",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thông tin hóa đơn điện tử",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/einvoices/info?invoiceId=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "einvoices",
+                "info"
+              ],
+              "query": [
+                {
+                  "key": "invoiceId",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Trả hàng (Returns)",
+      "item": [
+        {
+          "name": "Danh sách phiếu trả hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/returns?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "returns"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết phiếu trả hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/returns/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "returns",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết phiếu trả hàng theo Mã TH",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/returns/code/{code}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "returns",
+                "code",
+                "{code}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới phiếu trả hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/returns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "returns"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"returnDetails\": []\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Đặt hàng nhập, Nhập hàng & Chuyển hàng",
+      "item": [
+        {
+          "name": "Danh sách đặt hàng nhập",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordersuppliers?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordersuppliers"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết đặt hàng nhập",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordersuppliers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordersuppliers",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách phiếu nhập hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchaseorders?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "purchaseorders"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết phiếu nhập hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchaseorders/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "purchaseorders",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới phiếu nhập hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchaseorders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "purchaseorders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"supplierId\": 0,\n  \"purchaseOrderDetails\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Danh sách phiếu chuyển hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfers"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết phiếu chuyển hàng theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfers",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới phiếu chuyển hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromBranchId\": 0,\n  \"toBranchId\": 0,\n  \"transferDetails\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật phiếu chuyển hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfers",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 2\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Thanh toán, Sổ quỹ & Thu khác",
+      "item": [
+        {
+          "name": "Danh sách thanh toán",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Tạo phiếu thanh toán",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": 0,\n  \"method\": \"Cash\",\n  \"amount\": 100000\n}"
+            }
+          }
+        },
+        {
+          "name": "Danh sách sổ quỹ (Cashflow)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cashflow?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cashflow"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách thu khác (Surcharges)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/surchages?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "surchages"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Thêm mới thu khác",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/surchages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "surchages"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"surchargeName\": \"Phí giao hàng\",\n  \"value\": 20000\n}"
+            }
+          }
+        },
+        {
+          "name": "Cập nhật thu khác",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/surchages/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "surchages",
+                "{id}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"surchargeName\": \"Phí giao hàng mới\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Bật/Tắt trạng thái thu khác",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/surchages/{id}/activesurchage",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "surchages",
+                "{id}",
+                "activesurchage"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Voucher & Coupon",
+      "item": [
+        {
+          "name": "Danh sách đợt phát hành Voucher",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/vouchercampaign?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "vouchercampaign"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách Voucher",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voucher?pageSize=20&currentItem=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voucher"
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "currentItem",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Phát hành / Tặng Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voucher/release/give",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voucher",
+                "release",
+                "give"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaignId\": 0,\n  \"customerId\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voucher/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voucher",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Đánh dấu đã sử dụng Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/coupons/setused",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "coupons",
+                "setused"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Webhooks",
+      "item": [
+        {
+          "name": "Danh sách Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Chi tiết Webhook theo ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Đăng ký Webhook mới",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Webhook\": {\n    \"Type\": \"product.update\",\n    \"Url\": \"https://example.com/webhook\",\n    \"IsActive\": true\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa Webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/{id}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                "{id}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
