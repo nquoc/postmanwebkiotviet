@@ -427,6 +427,7 @@ const INDUSTRIES = {
 const state = {
   industry: 'retail',
   collectionsCache: {},
+  openFoldersByIndustry: {},
   collection: null,
   selectedItem: null,
   selectedFolder: '',
@@ -759,9 +760,13 @@ async function loadCollection() {
     state.collection = state.collectionsCache[state.industry];
     const totalCount = (state.collection.item || []).reduce((acc, f) => acc + (f.item ? f.item.length : 0), 0);
     document.getElementById('endpointCountBadge').textContent = `${totalCount} Endpoints`;
-    renderCollection();
 
     const defaultFolder = state.collection.item?.[cfg.defaultFolderIdx] || state.collection.item?.[0];
+    if (!state.openFoldersByIndustry[state.industry]) {
+      state.openFoldersByIndustry[state.industry] = new Set(defaultFolder ? [defaultFolder.name] : []);
+    }
+    renderCollection();
+
     const defaultItem = defaultFolder?.item?.[0];
     if (defaultItem) selectEndpoint(defaultFolder.name, defaultItem);
   } catch (e) {
@@ -785,7 +790,13 @@ function renderCollection() {
   if (!state.collection) return;
   const kw = document.getElementById('searchEndpoints').value.trim().toLowerCase();
   const container = document.getElementById('collectionTree');
+  const prevScroll = container.scrollTop;
   container.innerHTML = '';
+
+  if (!state.openFoldersByIndustry[state.industry]) {
+    state.openFoldersByIndustry[state.industry] = new Set();
+  }
+  const openSet = state.openFoldersByIndustry[state.industry];
 
   (state.collection.item || []).forEach((folder, fIdx) => {
     const items = (folder.item || []).filter((it) => {
@@ -804,8 +815,13 @@ function renderCollection() {
     if (items.length === 0) return;
 
     const details = document.createElement('details');
-    details.open = Boolean(kw) || fIdx === 1;
+    details.open = Boolean(kw) || openSet.has(folder.name) || folder.name === state.selectedFolder;
     details.className = 'group rounded-lg border border-slate-800/80 bg-slate-900/50 overflow-hidden';
+    details.addEventListener('toggle', () => {
+      if (kw) return;
+      if (details.open) openSet.add(folder.name);
+      else openSet.delete(folder.name);
+    });
 
     const summary = document.createElement('summary');
     summary.className = 'cursor-pointer select-none px-2.5 py-2 font-semibold text-slate-200 hover:bg-slate-800/70 flex items-center justify-between gap-2';
@@ -818,7 +834,8 @@ function renderCollection() {
       const m = (it.request?.method || 'GET').toUpperCase();
       const isSelected = state.selectedItem === it;
       const btn = document.createElement('button');
-      btn.className = `w-full text-left px-2.5 py-2 flex items-center gap-2 hover:bg-slate-800/70 transition ${isSelected ? 'bg-blue-600/15 border-l-2 border-blue-500' : ''}`;
+      btn._itemRef = it;
+      btn.className = `endpoint-btn w-full text-left px-2.5 py-2 flex items-center gap-2 hover:bg-slate-800/70 transition ${isSelected ? 'bg-blue-600/15 border-l-2 border-blue-500' : ''}`;
       btn.innerHTML = `
         <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 w-12 text-center ${methodBadgeClass(m)}">${m}</span>
         <span class="truncate text-slate-200">${escapeHtml(it.name)}</span>
@@ -828,6 +845,17 @@ function renderCollection() {
     });
     details.appendChild(list);
     container.appendChild(details);
+  });
+
+  container.scrollTop = prevScroll;
+}
+
+function updateSelectedEndpointHighlight() {
+  document.querySelectorAll('#collectionTree .endpoint-btn').forEach((btn) => {
+    const active = btn._itemRef === state.selectedItem;
+    btn.classList.toggle('bg-blue-600/15', active);
+    btn.classList.toggle('border-l-2', active);
+    btn.classList.toggle('border-blue-500', active);
   });
 }
 
@@ -900,7 +928,10 @@ function selectEndpoint(folderName, item) {
   renderQueryParams();
   rebuildUrlFromParts();
   validateBodyJson();
-  renderCollection();
+  if (state.openFoldersByIndustry[state.industry]) {
+    state.openFoldersByIndustry[state.industry].add(folderName);
+  }
+  updateSelectedEndpointHighlight();
 }
 
 function styleMethodSelect() {
