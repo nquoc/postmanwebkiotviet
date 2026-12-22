@@ -5,9 +5,9 @@ from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
 import requests
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 ALLOWED_HOSTS = {
     "public.kiotapi.com",
@@ -188,8 +188,52 @@ def proxy_request(
     }
 
 
+@app.get("/api/index")
+@app.get("/api/index.py")
+def dispatch_get(fn: str = Query(default="health")):
+    if fn == "health":
+        return health()
+    raise HTTPException(status_code=404, detail=f"Unknown fn: {fn}")
+
+
+@app.post("/api/index")
+@app.post("/api/index.py")
+async def dispatch_post(
+    request: Request,
+    fn: str = Query(default=""),
+    x_app_password: Optional[str] = Header(default=None),
+):
+    try:
+        raw = await request.json()
+    except Exception:
+        raw = {}
+
+    try:
+        if fn == "verify-password":
+            return verify_password(PasswordVerifyRequest(**raw))
+        if fn == "token":
+            return get_token(TokenRequest(**raw), x_app_password=x_app_password)
+        if fn == "proxy":
+            return proxy_request(ProxyRequest(**raw), x_app_password=x_app_password)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors())
+
+    raise HTTPException(status_code=404, detail=f"Unknown fn: {fn}")
+
+
+@app.post("/")
+async def dispatch_post_root(
+    request: Request,
+    fn: str = Query(default=""),
+    x_app_password: Optional[str] = Header(default=None),
+):
+    return await dispatch_post(request=request, fn=fn, x_app_password=x_app_password)
+
+
 @app.get("/")
-def serve_index():
+def serve_index(fn: Optional[str] = Query(default=None)):
+    if fn:
+        return dispatch_get(fn)
     index_path = os.path.join(PUBLIC_DIR, "index.html")
     if os.path.exists(index_path):
         return FileResponse(index_path)

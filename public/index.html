@@ -500,11 +500,11 @@ function updateHeaderPreviews() {
 
 async function checkServerHealth() {
   try {
-    const res = await fetch('/api/health');
+    const res = await fetch('/api/index?fn=health');
     const data = await res.json();
     if (data.passwordRequired) {
       if (state.appPassword) {
-        const v = await fetch('/api/verify-password', {
+        const v = await fetch('/api/index?fn=verify-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: state.appPassword }),
@@ -522,7 +522,7 @@ async function submitAppPassword() {
   const pwd = document.getElementById('appPasswordInput').value;
   const errEl = document.getElementById('appPasswordError');
   errEl.classList.add('hidden');
-  const res = await fetch('/api/verify-password', {
+  const res = await fetch('/api/index?fn=verify-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password: pwd }),
@@ -551,7 +551,7 @@ async function fetchAccessToken() {
   btn.disabled = true;
   btn.classList.add('opacity-60');
   try {
-    const res = await fetch('/api/token', {
+    const res = await fetch('/api/index?fn=token', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1076,7 +1076,7 @@ async function sendRequest() {
   document.getElementById('errorHintBanner').classList.add('hidden');
 
   try {
-    const res = await fetch('/api/proxy', {
+    const res = await fetch('/api/index?fn=proxy', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
