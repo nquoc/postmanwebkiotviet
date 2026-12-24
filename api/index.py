@@ -15,6 +15,7 @@ ALLOWED_HOSTS = {
     "id.kiotviet.vn",
     "api.fnb.kiotviet.vn",
     "api-integration-booking.kiotviet.vn",
+    "api-integration-hotel.kiotviet.vn",
 }
 ALLOWED_TOKEN_URLS = {
     "https://id.kiotviet.vn/connect/token",
@@ -68,7 +69,7 @@ def _validate_target_url(raw_url: str) -> str:
     if parsed.scheme != "https" or parsed.netloc.lower() not in ALLOWED_HOSTS:
         raise HTTPException(
             status_code=400,
-            detail="URL không hợp lệ. Chỉ cho phép gọi tới các domain KiotViet Public API (Retail, FnB, Salon).",
+            detail="URL không hợp lệ. Chỉ cho phép gọi tới các domain KiotViet Public API (Retail, FnB, Salon, Hotel).",
         )
     return url
 
@@ -273,3 +274,11 @@ def serve_collection_salon():
     if os.path.exists(col_path):
         return FileResponse(col_path, media_type="application/json")
     raise HTTPException(status_code=404, detail="collection_salon.json not found")
+
+
+@app.get("/collection_hotel.json")
+def serve_collection_hotel():
+    col_path = os.path.join(PUBLIC_DIR, "collection_hotel.json")
+    if os.path.exists(col_path):
+        return FileResponse(col_path, media_type="application/json")
+    raise HTTPException(status_code=404, detail="collection_hotel.json not found")

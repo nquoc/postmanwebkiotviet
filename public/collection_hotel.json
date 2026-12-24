@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "KiotViet Public API - Hotel Collection",
+    "description": "Bộ endpoints KiotViet ngành Khách sạn / Nhà nghỉ (https://api-integration-hotel.kiotviet.vn) - Xác thực bằng Header PublicApiKey"
+  },
+  "item": [
+    {
+      "name": "1. Chi nhánh, Nhóm hàng & Hàng hóa",
+      "item": [
+        {
+          "name": "Danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/branches?pageSize=20&pageIndex=1" }
+          }
+        },
+        {
+          "name": "Danh sách nhóm hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/category?pageSize=20&pageIndex=1&hierachicalData=false" }
+          }
+        },
+        {
+          "name": "Danh sách hàng hóa & dịch vụ",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/product?pageSize=20&pageIndex=1" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Hạng phòng & Đặt phòng",
+      "item": [
+        {
+          "name": "Danh sách hạng phòng & phòng trống",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/room-class?startDate=2026-12-25T14:00:00&endDate=2026-12-26T12:00:00&pageSize=50&pageIndex=1" }
+          }
+        },
+        {
+          "name": "Chi tiết hạng phòng theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/room-class/{id}?StartDate=2026-12-25T14:00:00&EndDate=2026-12-26T12:00:00" }
+          }
+        },
+        {
+          "name": "Danh sách đặt phòng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/order/list?createdDateFrom=2026-12-01T00:00:00&createdDateTo=2026-12-31T23:59:59&pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết đặt phòng (uuid hoặc code)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/order?code=" }
+          }
+        },
+        {
+          "name": "Tạo đặt phòng mới",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{hotel_base_url}}/public/order" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0900000000\",\n  \"customerName\": \"Khách Test Hotel\",\n  \"email\": \"\",\n  \"checkInTime\": \"2026-12-25 14:00:00\",\n  \"checkOutTime\": \"2026-12-26 12:00:00\",\n  \"counterType\": 2,\n  \"branchId\": 0,\n  \"adultQuantity\": 2,\n  \"childQuantity\": 0,\n  \"note\": \"\",\n  \"roomClasses\": [\n    {\n      \"id\": 0,\n      \"quantity\": 1,\n      \"price\": 500000,\n      \"note\": \"\",\n      \"version\": 1\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Tạo mã QR thanh toán đặt phòng",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{hotel_base_url}}/public/order/qr-payment" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderUuid\": \"3f2c9b7e-8d41-4c2a-9f6e-1a2b3c4d5e6f\",\n  \"amount\": 500000,\n  \"description\": \"Thanh toan dat phong\",\n  \"bankAccountType\": \"Bank\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Hủy đặt phòng",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{hotel_base_url}}/public/order/cancel" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DP000001\",\n  \"isVoidPayment\": false,\n  \"cancelReason\": \"Khách đổi lịch\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bảng giá, Hóa đơn & Khách hàng",
+      "item": [
+        {
+          "name": "Danh sách bảng giá",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/pricebook?pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết bảng giá theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/pricebook/{id}" }
+          }
+        },
+        {
+          "name": "Danh sách hóa đơn",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/invoice?pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết hóa đơn theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/invoice/{id}" }
+          }
+        },
+        {
+          "name": "Danh sách khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/customer?pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết khách hàng theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/customer/{id}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Kênh bán, Bàn giao ca & Khóa phòng",
+      "item": [
+        {
+          "name": "Danh sách kênh bán",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/sale-channels?pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết kênh bán theo ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/sale-channels/{id}" }
+          }
+        },
+        {
+          "name": "Danh sách phiếu bàn giao ca",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/workingshifts?branchId=0&startDate=2026-12-01&endDate=2026-12-31&pageIndex=1&pageSize=50" }
+          }
+        },
+        {
+          "name": "Chi tiết phiếu bàn giao ca (Summary)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/workingshift/summary?id=0&includeInvoiceProduct=true" }
+          }
+        },
+        {
+          "name": "Danh sách khóa phòng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/room-locks?pageIndex=1&pageSize=20" }
+          }
+        },
+        {
+          "name": "Chi tiết khóa phòng theo UUID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{hotel_base_url}}/public/room-locks/{uuid}" }
+          }
+        }
+      ]
+    }
+  ]
+}

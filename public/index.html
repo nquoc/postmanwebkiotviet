@@ -46,12 +46,13 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">KiotViet API Studio</h1>
-            <span id="endpointCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">84 Endpoints</span>
+            <span id="endpointCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">91 Endpoints</span>
             <!-- Industry Switcher -->
             <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5 text-[11px] font-semibold">
               <button onclick="switchIndustry('retail')" id="ind-btn-retail" class="px-2.5 py-1 rounded-md bg-blue-600 text-white transition cursor-pointer">Retail</button>
               <button onclick="switchIndustry('fnb')" id="ind-btn-fnb" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">FnB</button>
               <button onclick="switchIndustry('salon')" id="ind-btn-salon" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">Salon</button>
+              <button onclick="switchIndustry('hotel')" id="ind-btn-hotel" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer">Hotel</button>
             </div>
           </div>
           <p id="industrySubtitle" class="text-[11px] text-slate-400">Retail Public API • public.kiotapi.com • Lưu key trên trình duyệt</p>
@@ -89,11 +90,11 @@
           </div>
         </div>
 
-        <!-- PublicApiKey Credentials (Salon) -->
+        <!-- PublicApiKey Credentials (Salon / Hotel) -->
         <div id="salonCredsBox" class="hidden flex flex-wrap items-center gap-2">
           <div class="flex items-center bg-slate-950 border border-purple-500/40 rounded-lg px-2.5 py-1.5 gap-1.5">
             <span class="text-[11px] text-purple-300 font-medium">PublicApiKey:</span>
-            <input id="credPublicApiKey" type="password" placeholder="MQ==.base64.hash (Mã bảo mật Salon)" class="bg-transparent text-xs text-white focus:outline-none w-64 font-mono" />
+            <input id="credPublicApiKey" type="password" placeholder="Mã bảo mật (Salon / Hotel)" class="bg-transparent text-xs text-white focus:outline-none w-64 font-mono" />
             <button onclick="toggleSecretVisibility('credPublicApiKey')" title="Hiện/Ẩn PublicApiKey" class="text-slate-400 hover:text-slate-200">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i>
             </button>
@@ -402,6 +403,7 @@
 const BASE_URL = 'https://public.kiotapi.com';
 const FNB_BASE_URL = 'https://publicfnb.kiotapi.com';
 const SALON_BASE_URL = 'https://api-integration-booking.kiotviet.vn';
+const HOTEL_BASE_URL = 'https://api-integration-hotel.kiotviet.vn';
 const AUTH_URL = 'https://id.kiotviet.vn/connect/token';
 
 const INDUSTRIES = {
@@ -434,6 +436,16 @@ const INDUSTRIES = {
     subtitle: 'Salon Public API • api-integration-booking.kiotviet.vn (Header: PublicApiKey)',
     defaultFolderIdx: 0,
     activeBtnCls: 'px-2.5 py-1 rounded-md bg-purple-600 text-white transition cursor-pointer',
+  },
+  hotel: {
+    label: 'Hotel',
+    authType: 'apikey',
+    scope: '',
+    baseUrl: HOTEL_BASE_URL,
+    collectionUrl: '/collection_hotel.json',
+    subtitle: 'Hotel Public API • api-integration-hotel.kiotviet.vn (Header: PublicApiKey)',
+    defaultFolderIdx: 0,
+    activeBtnCls: 'px-2.5 py-1 rounded-md bg-teal-600 text-white transition cursor-pointer',
   },
 };
 
@@ -532,7 +544,8 @@ function loadCredentialsForIndustry() {
     );
     updateTokenBadge();
   } else {
-    document.getElementById('credPublicApiKey').value = localStorage.getItem('kv_salon_public_api_key') || '';
+    const legacySalon = state.industry === 'salon' ? (localStorage.getItem('kv_salon_public_api_key') || '') : '';
+    document.getElementById('credPublicApiKey').value = localStorage.getItem(credKey('public_api_key')) ?? legacySalon;
     state.accessToken = '';
     state.tokenExpiresAt = 0;
   }
@@ -560,7 +573,7 @@ function saveCredentials() {
     localStorage.setItem(credKey('client_id'), document.getElementById('credClientId').value.trim());
     localStorage.setItem(credKey('client_secret'), document.getElementById('credClientSecret').value.trim());
   } else {
-    localStorage.setItem('kv_salon_public_api_key', document.getElementById('credPublicApiKey').value.trim());
+    localStorage.setItem(credKey('public_api_key'), document.getElementById('credPublicApiKey').value.trim());
   }
   updateHeaderPreviews();
 }
@@ -583,7 +596,8 @@ function clearSavedCreds() {
     state.tokenExpiresAt = 0;
     updateTokenBadge();
   } else {
-    localStorage.removeItem('kv_salon_public_api_key');
+    localStorage.removeItem(credKey('public_api_key'));
+    if (state.industry === 'salon') localStorage.removeItem('kv_salon_public_api_key');
     document.getElementById('credPublicApiKey').value = '';
   }
   updateHeaderPreviews();
@@ -881,6 +895,7 @@ function resolveVariables(raw) {
     .replaceAll('{{base_url}}', BASE_URL)
     .replaceAll('{{fnb_base_url}}', FNB_BASE_URL)
     .replaceAll('{{salon_base_url}}', SALON_BASE_URL)
+    .replaceAll('{{hotel_base_url}}', HOTEL_BASE_URL)
     .replaceAll('{{auth_url}}', AUTH_URL);
 }
 
@@ -1250,7 +1265,7 @@ async function sendRequest() {
     if (cfg.authType === 'apikey') {
       const apiKey = document.getElementById('credPublicApiKey').value.trim();
       if (!apiKey) {
-        showToast('Cần nhập PublicApiKey (Mã bảo mật Salon) ở thanh trên trước khi gọi API!');
+        showToast(`Cần nhập PublicApiKey (Mã bảo mật ${cfg.label}) ở thanh trên trước khi gọi API!`);
         return;
       }
     } else {
@@ -1366,15 +1381,16 @@ async function sendRequest() {
 }
 
 function getVietnameseErrorHint(status, body) {
-  const isSalon = INDUSTRIES[state.industry]?.authType === 'apikey';
+  const isApiKey = INDUSTRIES[state.industry]?.authType === 'apikey';
+  const indLabel = INDUSTRIES[state.industry]?.label || '';
   if (status === 401) {
-    return isSalon
-      ? '<b>401 Unauthorized:</b> Mã <b>PublicApiKey</b> không hợp lệ hoặc kết nối API trên gian hàng Salon đang tắt.'
+    return isApiKey
+      ? `<b>401 Unauthorized:</b> Mã <b>PublicApiKey</b> không hợp lệ hoặc kết nối API trên gian hàng ${indLabel} đang tắt.`
       : '<b>401 Unauthorized:</b> Access Token đã hết hạn hoặc không hợp lệ. Hãy bấm lại nút <b>Lấy Token</b>.';
   }
   if (status === 403) {
-    return isSalon
-      ? '<b>403 Forbidden:</b> Gian hàng chưa bật quyền API hoặc chưa dùng gói Cao cấp ngành Salon.'
+    return isApiKey
+      ? `<b>403 Forbidden:</b> Gian hàng chưa bật quyền API (hoặc chưa bật tùy chọn riêng như hủy đặt phòng) / chưa dùng gói Cao cấp ngành ${indLabel}.`
       : '<b>403 Forbidden:</b> Sai tên <b>Retailer</b>, gian hàng chưa kích hoạt gói Public API, hoặc tài khoản không có quyền truy cập endpoint này.';
   }
   if (status === 404) return '<b>404 Not Found:</b> Sai đường dẫn API hoặc không tìm thấy ID / Code chứng từ trên gian hàng.';

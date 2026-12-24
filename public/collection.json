@@ -837,7 +837,7 @@
         {
           "name": "Cập nhật chi tiết bảng giá",
           "request": {
-            "method": "PUT",
+            "method": "POST",
             "header": [
               {
                 "key": "Retailer",
@@ -1643,7 +1643,7 @@
         {
           "name": "Thông tin hóa đơn điện tử",
           "request": {
-            "method": "GET",
+            "method": "PUT",
             "header": [
               {
                 "key": "Retailer",
@@ -1651,22 +1651,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/einvoices/info?invoiceId=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "einvoices",
-                "info"
-              ],
-              "query": [
-                {
-                  "key": "invoiceId",
-                  "value": "0"
-                }
-              ]
+              "raw": "{{base_url}}/einvoices/info"
             },
-            "description": ""
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": [\n    {\n      \"invoiceId\": 1234567,\n      \"invoiceRefId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n      \"partnerTransactionCode\": \"FPT-TXN-00123\",\n      \"partner\": 3,\n      \"status\": 2,\n      \"invoiceNumber\": \"00000010\",\n      \"type\": 1,\n      \"publishDate\": \"2026-05-07T10:30:00\",\n      \"serial\": \"C24TAA\"\n    }\n  ]\n}"
+            }
           }
         }
       ]
@@ -2043,6 +2034,59 @@
               "raw": "{\n  \"status\": 2\n}"
             }
           }
+        },
+        {
+          "name": "Cập nhật phiếu nhập hàng",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchaseorders/{id}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"purchaseOrderDetails\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Xóa phiếu nhập hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchaseorders?id={id}&IsVoidPayment=true"
+            }
+          }
+        },
+        {
+          "name": "Xóa phiếu chuyển hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers/{id}"
+            }
+          }
         }
       ]
     },
@@ -2239,7 +2283,7 @@
         {
           "name": "Bật/Tắt trạng thái thu khác",
           "request": {
-            "method": "PUT",
+            "method": "POST",
             "header": [
               {
                 "key": "Retailer",
@@ -2338,6 +2382,29 @@
           }
         },
         {
+          "name": "Tạo mới Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voucher"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherCampaignId\": 0,\n  \"data\": [\n    {\n      \"code\": \"VC001\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
           "name": "Phát hành / Tặng Voucher",
           "request": {
             "method": "POST",
@@ -2372,7 +2439,7 @@
         {
           "name": "Hủy Voucher",
           "request": {
-            "method": "POST",
+            "method": "DELETE",
             "header": [
               {
                 "key": "Retailer",
@@ -2532,6 +2599,64 @@
               ]
             },
             "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. QR thanh toán (VietQR)",
+      "item": [
+        {
+          "name": "Lấy danh sách tài khoản nhận tiền QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/qr-payment/accounts?isRegisterQrNoti=true"
+            }
+          }
+        },
+        {
+          "name": "Sinh mã QR thanh toán",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/qr-payment/generate"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": 0,\n  \"paymentCode\": \"VCB\",\n  \"bankCode\": \"VCB\",\n  \"accountNumber\": \"0011001234567\",\n  \"amount\": 250000,\n  \"orderCode\": \"ORDER-QR-001\",\n  \"description\": \"THANH TOAN DON 123\",\n  \"qrType\": 1,\n  \"documentId\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Tra cứu trạng thái giao dịch QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Retailer",
+                "value": "{{retailer}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/qr-payment/status?qrId={qrId}"
+            }
           }
         }
       ]
